@@ -209,3 +209,10 @@ Skipped on purpose: quizzes and word games, paywalled extra dictionaries, AI cha
 
 ## Ingested 2026-11-13
 - [ ] Needs splash screen and onboarding process, plus skills for both. (`/onboarding` exists already; a splash skill does not.)
+
+## Ingested 2026-11-23
+
+- [ ] **Eponym**: QA UI (macOS + iOS)
+  - Screenshots (not yet read): `notes/attachments/2026-11-23/22700-1.png`
+- [ ] **Eponym**: Copy this ui more
+  - https://apps.apple.com/ca/app/lookup-english-dictionary-app/id872564448
