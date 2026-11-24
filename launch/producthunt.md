@@ -4,7 +4,7 @@ Name: Eponym
 
 Tagline (45): Look up a word and follow it back to its root
 
-Description (169): A dictionary that shows where words come from. Clean definitions plus the full etymology chain, Old English to Latin to Proto-Indo-European. Free on web, iPhone and Mac.
+Description (169): A dictionary that shows where words come from. Clean definitions plus the full etymology chain, Old English to Latin to Proto-Indo-European. Free on the web, $0.99 on iPhone and Mac.
 
 Topics: Education, Writing, Productivity
 
