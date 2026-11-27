@@ -90,27 +90,21 @@ img { max-width: 100%; }
   font-size: 0.95rem; font-weight: 650; letter-spacing: -0.01em; color: var(--text);
 }
 
-/* a slow-drifting wall of words and the roots they came from */
+/* one full-bleed etymology entry behind the copy: a headword, its source form and meaning */
 .hero-wall {
-  position: absolute; inset: -8%; z-index: 0;
-  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px;
+  position: absolute; inset: 0; z-index: 0;
+  display: flex; align-items: center; justify-content: center;
   opacity: 0.55;
   pointer-events: none; user-select: none;
 }
-.wall-col { display: flex; min-width: 0; flex-direction: column; gap: 10px; }
 .wall-card {
-  aspect-ratio: 4/3; border-radius: 4px; display: flex;
-  flex-direction: column; align-items: center; justify-content: center;
-  gap: 0.2rem; padding: 0.45rem; text-align: center; overflow: hidden;
-  background: var(--bg2); border: 1px solid var(--border);
+  width: 100%; height: 100%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 1.5rem; padding: 0 1.5rem;
+  text-align: center; overflow: hidden;
 }
-.wall-card b { font-size: 0.9rem; font-weight: 650; color: var(--text); line-height: 1.1; }
-.wall-card span { font-size: 0.66rem; color: var(--text2); font-style: italic; line-height: 1.1; }
-.wall-col.up   { animation: wall-up   var(--dur) linear infinite; }
-.wall-col.down { animation: wall-down var(--dur) linear infinite; }
-@keyframes wall-up   { from { transform: translateY(0); }    to { transform: translateY(-50%); } }
-@keyframes wall-down { from { transform: translateY(-50%); } to { transform: translateY(0); } }
-@media (prefers-reduced-motion: reduce) { .wall-col { animation: none; } }
+.wall-card b { font-size: clamp(88px, 17vw, 260px); font-weight: 700; letter-spacing: -0.04em; color: var(--text); line-height: 0.95; }
+.wall-card span { font-size: clamp(20px, 2.6vw, 36px); color: var(--text2); font-style: italic; line-height: 1.3; }
+@media (max-width: 560px) { .hero-wall { opacity: 0.4; } }
 
 /* scrim: keeps the headline readable over the wall, in either theme */
 .hero::after {
@@ -301,6 +295,8 @@ footer select {
     </div>
   </div>
 </section>
+
+<section class="faq" id="faq"><style>.faq{max-width:720px;margin:0 auto;padding:64px 20px}.faq h2{font-size:28px;line-height:1.2;font-weight:600;margin:0 0 20px}.faq details{border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);padding:16px 0}.faq details:last-child{border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}.faq summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:16px}.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";opacity:.6}.faq details[open] summary::after{content:"\2212"}.faq p{margin:12px 0 0;opacity:.75;line-height:1.5}</style><h2>FAQ</h2><details><summary>What is Eponym?</summary><p>A dictionary that shows you where words come from, with deep etymology for each entry.</p></details><details><summary>Where can I use it?</summary><p>On the web, and on the App Store as Wordroot.</p></details><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is Eponym?", "acceptedAnswer": {"@type": "Answer", "text": "A dictionary that shows you where words come from, with deep etymology for each entry."}}, {"@type": "Question", "name": "Where can I use it?", "acceptedAnswer": {"@type": "Answer", "text": "On the web, and on the App Store as Wordroot."}}]}</script></section>
 </main>
 
 <footer>
@@ -334,7 +330,7 @@ footer select {
   if (slot) slot.appendChild(i18n.localePicker(i18n.t('ui.interfaceLanguage')));
 })();
 
-// Wall of words and the roots they descend from. Static data from i18n.js -- no fetch, so
+// Hero: one full-bleed etymology entry, a word and the root it descends from. Static data from i18n.js -- no fetch, so
 // it cannot fail; if the element is ever missing the plain hero still renders.
 (function () {
   var ROOTS = i18n.wall.slice();
@@ -344,32 +340,22 @@ footer select {
     var j = Math.floor(Math.random() * (i + 1));
     var t = ROOTS[i]; ROOTS[i] = ROOTS[j]; ROOTS[j] = t;
   }
-  var cols = Math.max(4, Math.ceil(window.innerWidth / 130));
-  var per = Math.max(4, Math.min(7, Math.floor(ROOTS.length / cols)));
-  for (var c = 0; c < cols; c++) {
-    var col = document.createElement('div');
-    col.className = 'wall-col ' + (c % 2 ? 'down' : 'up');
-    col.style.setProperty('--dur', (70 + c * 11) + 's');
-    var slice = ROOTS.slice(c * per, (c + 1) * per);
-    if (!slice.length) slice = ROOTS.slice(0, per);
-    slice.concat(slice).forEach(function (entry) {  // doubled, so the loop is seamless
-      var card = document.createElement('div');
-      card.className = 'wall-card';
-      // The headword is English and its source form Latin, Greek or Old English whatever the
-      // reader's language; only the meaning is translated, so only the meaning follows the
-      // page's direction.
-      var b = document.createElement('b');
-      b.textContent = entry.word;
-      b.lang = 'en';
-      b.dir = 'ltr';
-      var sp = document.createElement('span');
-      sp.textContent = entry.form + ' \u2014 ' + entry.meaning;
-      sp.dir = 'auto';
-      card.appendChild(b); card.appendChild(sp);
-      col.appendChild(card);
-    });
-    wall.appendChild(col);
-  }
+  // Hero: one entry, not a wall. The first word of the shuffled list, shown big.
+  var entry = ROOTS[0];
+  var card = document.createElement('div');
+  card.className = 'wall-card';
+  // The headword is English and its source form Latin, Greek or Old English whatever the
+  // reader's language; only the meaning is translated, so only the meaning follows the
+  // page's direction.
+  var b = document.createElement('b');
+  b.textContent = entry.word;
+  b.lang = 'en';
+  b.dir = 'ltr';
+  var sp = document.createElement('span');
+  sp.textContent = entry.form + ' \u2014 ' + entry.meaning;
+  sp.dir = 'auto';
+  card.appendChild(b); card.appendChild(sp);
+  wall.appendChild(card);
 })();
 </script>
 <style>
