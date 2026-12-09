@@ -35,7 +35,7 @@ Dictionary + etymology app. Killer feature: interactive etymology tree (word →
 - NO OED (cost), NO Etymonline text (copyright), NO LLM-generated etymologies (hallucinates).
 
 ## Build order
-1. ✅ v0 scaffold + sample parse (REST API, ~20 words)
+1. v0 scaffold + sample parse (REST API, ~20 words)
 2. Full Wiktionary dump parse, the real risk gate (wikitext etymology templates: `inh`, `der`, `bor`, `cog`)
 3. iOS lookup UI
 4. Etymology tree UI
