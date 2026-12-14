@@ -216,3 +216,8 @@ Skipped on purpose: quizzes and word games, paywalled extra dictionaries, AI cha
   - Screenshots (not yet read): `notes/attachments/2026-11-23/22700-1.png`
 - [ ] **Eponym**: Copy this ui more
   - https://apps.apple.com/ca/app/lookup-english-dictionary-app/id872564448
+
+## Ingested 2026-12-14
+- [ ] (Note "Eponym") Better UI and UX
+- [ ] (Eponym) Splash screen animation
+- [ ] (Eponym) Needs better name
