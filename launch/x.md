@@ -1,6 +1,6 @@
 1/ Eponym is live. Look up a word and follow it back to its root. https://eponym.jaybulb.com
 
-2/ A dictionary that shows where words come from. Clean definitions plus the full etymology chain, Old English to Latin to Proto-Indo-European. Free on the web. $0.99 upfront on the App Store.
+2/ A dictionary that shows where words come from. Clean definitions plus the full etymology chain, Old English to Latin to Proto-Indo-European. Free on the web. Free on the App Store too.
 
 3/ Native on Apple platforms, web build for everything else. On Product Hunt: producthunt.com/products/eponym
 

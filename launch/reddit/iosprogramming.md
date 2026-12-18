@@ -7,6 +7,6 @@ Wanted a dictionary that actually shows where a word came from instead of just d
 
 SwiftUI multiplatform target via xcodegen, one codebase for iOS and Mac. The etymology data comes from a Python stdlib-only pipeline that parses Wiktionary's own wikitext templates into a graph rather than trusting a model to guess ancestry.
 
-The web version is free. The App Store version is $0.99 upfront, no subscription. Would love feedback from anyone who's shipped a reference/dictionary-style app on how you handled offline data versus live lookups.
+The web version is free. The App Store version is free, with an optional Pro plan. Would love feedback from anyone who's shipped a reference/dictionary-style app on how you handled offline data versus live lookups.
 
 eponym.jaybulb.com · https://apps.apple.com/app/id6794988021

@@ -7,6 +7,6 @@ Kept falling into Wiktionary rabbit holes trying to trace a word back to its roo
 
 The web app is a static frontend over a shared dataset. The etymology itself comes from a Python stdlib-only pipeline that parses Wiktionary's `inh`/`der`/`bor`/`cog` wikitext templates into a graph instead of asking a model to generate plausible-sounding ancestry.
 
-Free to use, no login. Also ships native on iOS and Mac for $0.99. Curious what other devs think of the deterministic-parse-over-LLM approach for this kind of data.
+Free to use, no login. Also ships native on iOS and Mac. Curious what other devs think of the deterministic-parse-over-LLM approach for this kind of data.
 
 eponym.jaybulb.com

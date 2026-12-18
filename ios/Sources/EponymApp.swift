@@ -199,7 +199,7 @@ enum Wiktionary {
 
     static func request(_ url: URL) -> URLRequest {
         var r = URLRequest(url: url)
-        r.setValue("eponym/1.0 (trommatic@icloud.com)", forHTTPHeaderField: "User-Agent")
+        r.setValue("eponym/2.2 (https://eponym.jaybulb.com; info@jaybulb.com)", forHTTPHeaderField: "User-Agent")
         return r
     }
 
@@ -601,6 +601,7 @@ enum Shelf {
 
 struct ContentView: View {
     @EnvironmentObject private var settings: Settings
+    @ObservedObject private var pro = ProStore.shared
     @State private var query = ""
     @State private var entry: Entry?
     @State private var loading = false
@@ -619,7 +620,8 @@ struct ContentView: View {
 
     private func toggleSaved(_ word: String) {
         let item = ShelfWord(w: word, l: settings.wordLanguage)
-        saved = isSaved(word) ? saved.filter { $0 != item } : Shelf.adding(item, to: saved, max: 200)
+        guard isSaved(word) || ProLimit.canSave(count: saved.count, isPro: pro.isPro) else { pro.showingPlans = true; return }
+        saved = isSaved(word) ? saved.filter { $0 != item } : Shelf.adding(item, to: saved, max: 1000)
         Shelf.store(saved, Shelf.savedKey)
     }
 
@@ -724,6 +726,7 @@ struct ContentView: View {
     var body: some View {
         container
             .overlay { if splash { Splash(shown: $splash, ready: entry != nil || failed || wordOfTheDay == nil) } }
+            .sheet(isPresented: $pro.showingPlans) { ProPlansView() }
             .onSubmit(of: .search) { remember(query.trimmingCharacters(in: .whitespaces).lowercased()) }
 #if os(macOS)
             .sheet(isPresented: $showingSettings) { settingsPage }
@@ -811,9 +814,10 @@ struct ContentView: View {
             .scrollContentBackground(.hidden)
             .frame(maxWidth: 760)
             .frame(maxWidth: .infinity)
-            .task(id: entry?.word) {
+            .task(id: "\(entry?.word ?? "") \(pro.isPro)") {
                 kin = []
                 guard let word = entry?.word, let q = entry?.rootQuery else { return }
+                guard ProLimit.isOpen(pro.isPro) else { return }
                 let found = await Wiktionary.relatives(of: word, rootQuery: q)
                 if entry?.word == word { kin = found }
                 // Screenshots only: `-UITEST_SCROLL origin` (or `affixes`) scrolls to that section once the page is drawn.
@@ -975,6 +979,15 @@ struct ContentView: View {
                 Text(settings.t("ui.sameRoot")).font(.root(.subheadline, .semibold)).foregroundStyle(.white)
             }
         }
+        if !ProLimit.isOpen(pro.isPro), entry.rootQuery != nil {
+            Section {
+                Text(settings.t("ui.sameRootPro"))
+                ProRow()
+            } header: {
+                Text(settings.t("ui.sameRoot")).font(.root(.subheadline, .semibold)).foregroundStyle(.white)
+            }
+            .id("family")
+        }
         // CC BY-SA 4.0 requires attribution; App Review flags uncredited third-party content.
         Section {
             Text(settings.t("ui.attribution"))
@@ -1053,6 +1066,11 @@ struct LanguageSettingsView: View {
                         }
                     }
                 }
+#if !ACTION_EXTENSION
+                if ProStore.canSell {
+                    Section { ProRow() } header: { Text(verbatim: "Eponym Pro") } footer: { ProFooter().font(.root(.caption)) }
+                }
+#endif
                 // The brand lives here, not on the main screen (Joshua 2026-10-28).
                 Section {
                     HStack(spacing: 12) {
