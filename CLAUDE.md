@@ -41,8 +41,8 @@ Dictionary + etymology app. Killer feature: interactive etymology tree (word →
 4. Etymology tree UI
 5. Mac + web
 
-## Pricing (later)
-Freemium: $3/mo or $30 lifetime. Paid = offline, trees, collections.
+## Eponym Pro (from 2.2.0)
+`AppPro.swift` is the same file in every app; `EponymPro.swift` has this app's words and `ProLimit`, the gate: word families and more than 10 saved words. Lookups and the full origin are free. Its words are in `Localizable.xcstrings`, not `strings.json`. Keep `ios/UITests/Eponym.storekit` the same as App Store Connect. Money: `docs/MONEY.md`.
 
 ## Reality check
 Niche, low revenue ceiling, portfolio piece.

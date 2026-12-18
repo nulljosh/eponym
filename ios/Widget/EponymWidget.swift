@@ -28,7 +28,7 @@ enum Today {
     static func definition(_ word: String) async -> String? {
         let path = word.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? word
         var request = URLRequest(url: URL(string: "https://en.wiktionary.org/api/rest_v1/page/definition/\(path)")!)
-        request.setValue("eponym/1.0 (trommatic@icloud.com)", forHTTPHeaderField: "User-Agent")
+        request.setValue("eponym/2.2 (https://eponym.jaybulb.com; info@jaybulb.com)", forHTTPHeaderField: "User-Agent")
         guard let (data, _) = try? await URLSession.shared.data(for: request),
               let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let groups = root[language] as? [[String: Any]],

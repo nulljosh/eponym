@@ -1678,6 +1678,20 @@
       "ko": "같은 어근",
       "ar": "الجذر نفسه"
     },
+    "ui.sameRootPro": {
+      "en": "See every word grown from this root with Eponym Pro.",
+      "es": "Mira todas las palabras nacidas de esta raíz con Eponym Pro.",
+      "fr": "Voyez tous les mots issus de cette racine avec Eponym Pro.",
+      "de": "Sieh mit Eponym Pro alle Wörter aus dieser Wurzel.",
+      "pt": "Veja todas as palavras nascidas desta raiz com o Eponym Pro.",
+      "it": "Scopri tutte le parole nate da questa radice con Eponym Pro.",
+      "nl": "Bekijk met Eponym Pro elk woord uit deze wortel.",
+      "ru": "С Eponym Pro видны все слова от этого корня.",
+      "ja": "Eponym Proで、この語根から生まれたすべての言葉を見られます。",
+      "zh-Hans": "用 Eponym Pro 查看源自这个词根的所有单词。",
+      "ko": "Eponym Pro로 이 어근에서 나온 모든 단어를 볼 수 있어요.",
+      "ar": "اعرض كل الكلمات المشتقة من هذا الجذر مع Eponym Pro."
+    },
     "ui.random": {
       "en": "Random",
       "es": "Aleatoria",

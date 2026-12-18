@@ -9,6 +9,6 @@ So I built Eponym. Look up any English word and it walks the chain back: Middle 
 
 Built with a Python stdlib-only pipeline that parses Wiktionary's etymology templates into a graph, SwiftUI for iOS and Mac, and a static web build sharing the same dataset.
 
-Free on the web. The App Store version is $0.99 upfront. Feedback welcome, especially on words that come back with a thin or wrong chain.
+Free on the web. The App Store version is free, with an optional Pro plan. Feedback welcome, especially on words that come back with a thin or wrong chain.
 
 eponym.jaybulb.com

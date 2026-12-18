@@ -11,8 +11,8 @@ options:
 knownRegions: [en, es, fr, de, pt, it, nl, ru, ja, zh-Hans, ko, ar]
 settings:
   # One version and one build number for iPhone, Mac, watch and widget. Bump both here every release.
-  MARKETING_VERSION: "2.1.0"
-  CURRENT_PROJECT_VERSION: 202611030858
+  MARKETING_VERSION: "2.2.0"
+  CURRENT_PROJECT_VERSION: 202612181600
   SWIFT_VERSION: "5.9"
 targets:
   Eponym:
@@ -25,6 +25,7 @@ targets:
     scheme:
       testTargets:
         - EponymTests
+        - EponymUITests
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.heyitsmejosh.etyma
       ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -159,3 +160,18 @@ targets:
       # xcodegen emits an iOS-shaped TEST_HOST; on macOS the binary lives in Contents/MacOS.
       # BUNDLE_EXECUTABLE_FOLDER_PATH is empty on iOS, so one value covers both destinations.
       TEST_HOST: $(BUILT_PRODUCTS_DIR)/Eponym.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Eponym
+  # Buys Eponym Pro from a local test store. Run by .github/workflows/test.yml.
+  EponymUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+        excludes: ["*.storekit"]
+      - path: UITests/Eponym.storekit
+        buildPhase: resources
+    dependencies:
+      - target: Eponym
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.heyitsmejosh.etyma.uitests
+      GENERATE_INFOPLIST_FILE: YES
+      TEST_TARGET_NAME: Eponym

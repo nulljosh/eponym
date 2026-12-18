@@ -48,7 +48,7 @@ def sample_words(lang):
 
 def fetch_wikitext(word):
     url = API.format(urllib.parse.quote(word))
-    req = urllib.request.Request(url, headers={"User-Agent": "eponym-app/0.1 (trommatic@icloud.com)"})
+    req = urllib.request.Request(url, headers={"User-Agent": "eponym-app/0.1 (info@jaybulb.com)"})
     with urllib.request.urlopen(req, timeout=30) as r:
         data = json.load(r)
     return data.get("parse", {}).get("wikitext", {}).get("*", "")
