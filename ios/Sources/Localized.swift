@@ -178,6 +178,13 @@ enum Catalog {
         "ui.openOnWiktionary": "Open on {wiktionary}",
         "ui.tagline": "See where words come from.",
         "ui.about": "About",
+        "ui.welcome1": "Look up a word",
+        "ui.welcome1b": "Type it in, or tap Random for a surprise.",
+        "ui.welcome2": "Follow it back",
+        "ui.welcome2b": "Origin lists the older words it came from.",
+        "ui.welcome3": "Save the ones you like",
+        "ui.welcome3b": "Tap the bookmark. Saved words stay on this device.",
+        "ui.continue": "Continue",
     ]
     private static let table_es: [String: String] = [
         "app.tagline": "Diccionario con etimología profunda",
@@ -226,6 +233,13 @@ enum Catalog {
         "ui.openOnWiktionary": "Abrir en {wiktionary}",
         "ui.tagline": "Mira de dónde vienen las palabras.",
         "ui.about": "Acerca de",
+        "ui.welcome1": "Busca una palabra",
+        "ui.welcome1b": "Escríbela, o toca Aleatoria para una sorpresa.",
+        "ui.welcome2": "Sigue su rastro",
+        "ui.welcome2b": "Origen muestra las palabras antiguas de las que viene.",
+        "ui.welcome3": "Guarda las que te gusten",
+        "ui.welcome3b": "Toca el marcador. Las palabras guardadas se quedan en este dispositivo.",
+        "ui.continue": "Continuar",
     ]
     private static let table_fr: [String: String] = [
         "app.tagline": "Dictionnaire avec une étymologie approfondie",
@@ -274,6 +288,13 @@ enum Catalog {
         "ui.openOnWiktionary": "Ouvrir sur le {wiktionary}",
         "ui.tagline": "Voyez d’où viennent les mots.",
         "ui.about": "À propos",
+        "ui.welcome1": "Cherchez un mot",
+        "ui.welcome1b": "Tapez-le, ou touchez Au hasard pour une surprise.",
+        "ui.welcome2": "Remontez sa trace",
+        "ui.welcome2b": "Origine montre les mots anciens dont il vient.",
+        "ui.welcome3": "Gardez ceux que vous aimez",
+        "ui.welcome3b": "Touchez le signet. Les mots enregistrés restent sur cet appareil.",
+        "ui.continue": "Continuer",
     ]
     private static let table_de: [String: String] = [
         "app.tagline": "Wörterbuch mit tiefgehender Etymologie",
@@ -322,6 +343,13 @@ enum Catalog {
         "ui.openOnWiktionary": "Im {wiktionary} öffnen",
         "ui.tagline": "Sieh, woher Wörter kommen.",
         "ui.about": "Über",
+        "ui.welcome1": "Schlag ein Wort nach",
+        "ui.welcome1b": "Tipp es ein, oder lass dich mit Zufall überraschen.",
+        "ui.welcome2": "Folge seiner Spur",
+        "ui.welcome2b": "Herkunft zeigt die älteren Wörter dahinter.",
+        "ui.welcome3": "Speichere, was dir gefällt",
+        "ui.welcome3b": "Tipp auf das Lesezeichen. Gespeicherte Wörter bleiben auf diesem Gerät.",
+        "ui.continue": "Weiter",
     ]
     private static let table_pt: [String: String] = [
         "app.tagline": "Dicionário com etimologia profunda",
@@ -370,6 +398,13 @@ enum Catalog {
         "ui.openOnWiktionary": "Abrir no {wiktionary}",
         "ui.tagline": "Veja de onde vêm as palavras.",
         "ui.about": "Sobre",
+        "ui.welcome1": "Procure uma palavra",
+        "ui.welcome1b": "Digite-a ou toque em Aleatória para uma surpresa.",
+        "ui.welcome2": "Siga o rastro",
+        "ui.welcome2b": "Origem mostra as palavras antigas de que ela veio.",
+        "ui.welcome3": "Salve as que você gostar",
+        "ui.welcome3b": "Toque no marcador. As palavras salvas ficam neste aparelho.",
+        "ui.continue": "Continuar",
     ]
     private static let table_it: [String: String] = [
         "app.tagline": "Dizionario con etimologia approfondita",
@@ -418,6 +453,13 @@ enum Catalog {
         "ui.openOnWiktionary": "Apri sul {wiktionary}",
         "ui.tagline": "Scopri da dove vengono le parole.",
         "ui.about": "Info",
+        "ui.welcome1": "Cerca una parola",
+        "ui.welcome1b": "Scrivila, o tocca Casuale per una sorpresa.",
+        "ui.welcome2": "Segui le tracce",
+        "ui.welcome2b": "Origine mostra le parole antiche da cui viene.",
+        "ui.welcome3": "Salva quelle che ti piacciono",
+        "ui.welcome3b": "Tocca il segnalibro. Le parole salvate restano su questo dispositivo.",
+        "ui.continue": "Continua",
     ]
     private static let table_nl: [String: String] = [
         "app.tagline": "Woordenboek met diepgaande etymologie",
@@ -466,6 +508,13 @@ enum Catalog {
         "ui.openOnWiktionary": "Openen in {wiktionary}",
         "ui.tagline": "Zie waar woorden vandaan komen.",
         "ui.about": "Over",
+        "ui.welcome1": "Zoek een woord op",
+        "ui.welcome1b": "Typ het in, of tik op Willekeurig voor een verrassing.",
+        "ui.welcome2": "Volg het terug",
+        "ui.welcome2b": "Herkomst toont de oudere woorden erachter.",
+        "ui.welcome3": "Bewaar wat je mooi vindt",
+        "ui.welcome3b": "Tik op de bladwijzer. Bewaarde woorden blijven op dit apparaat.",
+        "ui.continue": "Ga door",
     ]
     private static let table_ru: [String: String] = [
         "app.tagline": "Словарь с глубокой этимологией",
@@ -514,6 +563,13 @@ enum Catalog {
         "ui.openOnWiktionary": "Открыть в {wiktionary}",
         "ui.tagline": "Узнайте, откуда пришли слова.",
         "ui.about": "О проекте",
+        "ui.welcome1": "Найдите слово",
+        "ui.welcome1b": "Введите его или нажмите «Случайное».",
+        "ui.welcome2": "Проследите путь",
+        "ui.welcome2b": "В разделе «Происхождение» видны его древние предки.",
+        "ui.welcome3": "Сохраняйте любимые",
+        "ui.welcome3b": "Нажмите на закладку. Сохранённые слова остаются на этом устройстве.",
+        "ui.continue": "Продолжить",
     ]
     private static let table_ja: [String: String] = [
         "app.tagline": "語源をたどる辞書",
@@ -562,6 +618,13 @@ enum Catalog {
         "ui.openOnWiktionary": "{wiktionary}で開く",
         "ui.tagline": "言葉のルーツを見てみよう。",
         "ui.about": "概要",
+        "ui.welcome1": "言葉を調べる",
+        "ui.welcome1b": "入力するか、「ランダム」をタップしてください。",
+        "ui.welcome2": "歴史をさかのぼる",
+        "ui.welcome2b": "「語源」には、元になった古い言葉が並びます。",
+        "ui.welcome3": "気に入った言葉を保存",
+        "ui.welcome3b": "しおりをタップします。保存した言葉はこの端末に残ります。",
+        "ui.continue": "続ける",
     ]
     private static let table_zh_Hans: [String: String] = [
         "app.tagline": "带有深度词源的词典",
@@ -610,6 +673,13 @@ enum Catalog {
         "ui.openOnWiktionary": "在{wiktionary}中打开",
         "ui.tagline": "看看词语从何而来。",
         "ui.about": "关于",
+        "ui.welcome1": "查一个单词",
+        "ui.welcome1b": "输入单词，或点按“随机”。",
+        "ui.welcome2": "追溯来历",
+        "ui.welcome2b": "“词源”列出它源自的古老词语。",
+        "ui.welcome3": "保存喜欢的单词",
+        "ui.welcome3b": "点按书签。已保存的单词会留在这台设备上。",
+        "ui.continue": "继续",
     ]
     private static let table_ko: [String: String] = [
         "app.tagline": "깊이 있는 어원 사전",
@@ -658,6 +728,13 @@ enum Catalog {
         "ui.openOnWiktionary": "{wiktionary}에서 열기",
         "ui.tagline": "단어가 어디서 왔는지 확인하세요.",
         "ui.about": "소개",
+        "ui.welcome1": "단어 찾기",
+        "ui.welcome1b": "직접 입력하거나 무작위를 눌러 보세요.",
+        "ui.welcome2": "거슬러 올라가기",
+        "ui.welcome2b": "어원에는 그 단어가 나온 옛말이 나와요.",
+        "ui.welcome3": "마음에 드는 단어 저장",
+        "ui.welcome3b": "책갈피를 누르세요. 저장한 단어는 이 기기에 남아요.",
+        "ui.continue": "계속",
     ]
     private static let table_ar: [String: String] = [
         "app.tagline": "قاموس مع أصول متعمقة للكلمات",
@@ -706,6 +783,13 @@ enum Catalog {
         "ui.openOnWiktionary": "افتح في {wiktionary}",
         "ui.tagline": "اكتشف من أين جاءت الكلمات.",
         "ui.about": "حول",
+        "ui.welcome1": "ابحث عن كلمة",
+        "ui.welcome1b": "اكتبها، أو اضغط عشوائي لمفاجأة.",
+        "ui.welcome2": "تتبّع أصلها",
+        "ui.welcome2b": "يعرض قسم الأصل الكلمات الأقدم التي جاءت منها.",
+        "ui.welcome3": "احفظ ما يعجبك",
+        "ui.welcome3b": "اضغط على الإشارة المرجعية. تبقى الكلمات المحفوظة على هذا الجهاز.",
+        "ui.continue": "متابعة",
     ]
 
     static let tables: [String: [String: String]] = [

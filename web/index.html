@@ -145,12 +145,13 @@
   .shelf-row { display: block; width: 100%; padding: var(--s3) var(--s4); border: 0; background: none; font: inherit; color: var(--text); text-align: start; cursor: pointer; position: relative; }
   .shelf-row + .shelf-row::before { content: ''; position: absolute; top: 0; inset-inline: var(--s4) 0; height: 1px; background: var(--border); }
   #wotd > .label { margin-top: var(--s5); }
+  .hint { padding: var(--s4); }
   .affix-index { margin-top: var(--s5); }
   .affix-index .kin-list { padding: var(--s4); }
   .suggest { margin: var(--s2) 0 0; }
   .suggest[hidden] { display: none; }
   /* home labels sit straight on the photo, so they carry their own contrast */
-  #wotd .label { color: var(--text); opacity: .72; text-shadow: 0 0 6px color-mix(in srgb, var(--bg) 70%, transparent); }
+  #wotd > .label, #wotd > div > .label { width: fit-content; padding: var(--s1) var(--s3); border-radius: var(--r-pill); color: var(--text); background: color-mix(in srgb, var(--bg) 78%, transparent); }
 
   /* the bottom bar: a floating glass capsule, like an iOS 26 tab bar. Every control lives here,
      none in the corners. The word language select sits invisibly over its tab so it opens natively. */
@@ -186,15 +187,44 @@
   .links a { display: block; padding: var(--s3) var(--s4); color: var(--link); text-decoration: none; position: relative; }
   .done:focus-visible, .links a:focus-visible { outline: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent); }
   .attr { margin: 0; font-size: 13px; line-height: 18px; color: var(--text2); }
+
+  /* opening: the mark draws itself, then the page comes up behind it. Once per visit, skipped by a tap,
+     by ?q= links, inside the embed, and under Reduce Motion. */
+  #splash { position: fixed; inset: 0; z-index: 50; display: none; place-items: center; background: var(--bg); color: var(--accent); transition: opacity .3s ease; }
+  .opening #splash { display: grid; }
+  #splash.out { opacity: 0; pointer-events: none; }
+  #splash svg { width: 140px; height: 140px; transition: transform .35s ease-in; }
+  #splash.out svg { transform: scale(2.4); }
+  #splash path { stroke-dasharray: 1; animation: draw .55s .1s ease-in-out both; }
+  #splash circle { transform-box: fill-box; transform-origin: center; animation: grow .35s ease-out both; }
+  #splash circle + circle { animation-delay: .5s; }
+  @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes grow { from { transform: scale(0); } }
+
+  /* the welcome: three things the app does, shown once */
+  .welcome { width: min(calc(100% - 2 * var(--page)), 420px); max-height: calc(100vh - 2 * var(--page)); overflow: auto; margin: auto; padding: var(--s6) var(--s5) var(--s5);
+    border: 1px solid var(--glass-edge); border-radius: var(--r-card); background: var(--bg); color: var(--text); }
+  .welcome::backdrop { background: rgba(0, 0, 0, .4); }
+  .welcome > svg { display: block; width: 72px; height: 72px; margin: 0 auto var(--s3); color: var(--accent); }
+  .welcome h2 { margin: 0 0 var(--s6); font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -.02em; text-align: center; text-wrap: balance; }
+  .welcome ul { list-style: none; margin: 0 0 var(--s6); padding: 0; display: grid; gap: var(--s5); }
+  .welcome li { display: grid; grid-template-columns: 28px 1fr; gap: 0 var(--s4); align-items: start; }
+  .welcome li svg { width: 28px; height: 28px; color: var(--link); }
+  .welcome li b { display: block; font-weight: 600; }
+  .welcome li span { color: color-mix(in srgb, var(--text2) 60%, var(--text)); font-size: 15px; line-height: 20px; }
+  .welcome button { width: 100%; height: var(--control); border: 0; border-radius: var(--r-pill); background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  .welcome button:focus-visible { outline: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent); }
 </style>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="search" type="application/opensearchdescription+xml" title="Eponym" href="/opensearch.xml">
   <meta name="theme-color" content="#5B9BD5">
   <link rel="apple-touch-icon" href="/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <script>if(/[?&]embed\b/.test(location.search))document.documentElement.classList.add('embed')</script>
+  <script>if(/[?&]embed\b/.test(location.search))document.documentElement.classList.add('embed');
+  try{if(!/[?&](embed|q)\b/.test(location.search)&&!sessionStorage.getItem('wordroot.opened')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){sessionStorage.setItem('wordroot.opened','1');document.documentElement.classList.add('opening')}}catch(e){}</script>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><svg viewBox="0 0 1024 1024" fill="currentColor"><path pathLength="1" d="M512 310V462C512 570 340 562 340 712M512 462C512 570 684 562 684 712" fill="none" stroke="currentColor" stroke-width="76" stroke-linecap="round" stroke-linejoin="round"/><circle cx="512" cy="284" r="104"/><circle cx="340" cy="738" r="88"/><circle cx="684" cy="738" r="88"/></svg></div>
 <div id="bg"></div>
 <div id="bgPhoto"></div>
 <main>
@@ -224,6 +254,16 @@
     <nav class="links" id="footLinks"></nav>
   </div>
   <p class="attr" id="attr"></p>
+</dialog>
+<dialog class="welcome" id="welcome" aria-labelledby="welcomeTitle">
+  <svg viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true"><path pathLength="1" d="M512 310V462C512 570 340 562 340 712M512 462C512 570 684 562 684 712" fill="none" stroke="currentColor" stroke-width="76" stroke-linecap="round" stroke-linejoin="round"/><circle cx="512" cy="284" r="104"/><circle cx="340" cy="738" r="88"/><circle cx="684" cy="738" r="88"/></svg>
+  <h2 id="welcomeTitle"></h2>
+  <ul>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg><div><b id="welcome1"></b><span id="welcome1b"></span></div></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v4c0 3-5 2.5-5 6M12 11c0 3 5 2.5 5 6"/><circle cx="12" cy="5" r="2"/><circle cx="7" cy="19" r="2"/><circle cx="17" cy="19" r="2"/></svg><div><b id="welcome2"></b><span id="welcome2b"></span></div></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></svg><div><b id="welcome3"></b><span id="welcome3b"></span></div></li>
+  </ul>
+  <form method="dialog"><button id="welcomeGo"></button></form>
 </dialog>
 <script>
 const t = (k, v) => i18n.t(k, v);
@@ -381,8 +421,8 @@ async function etymology(word, lang) {
   const chain = [];
   for (const x of m[1].matchAll(LINK_RE)) {
     const rel = REL[x[1].replace('+', '')];
-    const ancestor = x[3];
-    if (rel && ancestor) chain.push({ rel: t(rel), langCode: x[2], lang: i18n.languageName(x[2]), ancestor });
+    const ancestor = x[3];   // "-" is Wiktionary for "no word given"
+    if (rel && ancestor && ancestor !== '-') chain.push({ rel: t(rel), langCode: x[2], lang: i18n.languageName(x[2]), ancestor });
     if (chain.length >= 10) break;
   }
   return chain;
@@ -550,6 +590,7 @@ function wordOfTheDay() {
 }
 
 /** The home screen: the mascot, saved and recent words, then the word of the day. */
+let onSaved = false;   // the Saved tab is in front
 function renderWordOfTheDay() {
   const w = wordOfTheDay();
   $('wotd').innerHTML = '';
@@ -557,7 +598,10 @@ function renderWordOfTheDay() {
     items.map(e => `<button type="button" class="shelf-row" data-word="${esc(e.w)}" dir="auto" lang="${esc(e.l)}">${esc(e.w)}</button>`).join('') + '</div>' : '';
   const mine = k => readList(k).filter(e => e.l === wordLang);
   const lists = document.createElement('div');
-  lists.innerHTML = shelf('ui.saved', mine(SAVED_KEY)) + shelf('ui.recent', mine(RECENT_KEY));
+  // The Saved tab with nothing saved says how to save; without it the tab looked like it did nothing.
+  const nothingSaved = onSaved && !mine(SAVED_KEY).length
+    ? `<div class="label">${esc(t('ui.saved'))}</div><div class="shelf hint">${esc(t('ui.welcome3b'))}</div>` : '';
+  lists.innerHTML = nothingSaved + shelf('ui.saved', mine(SAVED_KEY)) + shelf('ui.recent', mine(RECENT_KEY));
   // The prefix and suffix index closes the home screen; each capsule opens like any word.
   const affixes = i18n.affixes[wordLang] || [];
   const index = document.createElement('div');
@@ -612,7 +656,8 @@ function renderChrome() {
   $('uiPicker').appendChild(uiPicker);
   $('wordPicker').appendChild(wordLangPicker());
   for (const [id, key] of [['tabSearchLabel', 'ui.tabSearch'], ['tabSavedLabel', 'ui.saved'], ['tabRandomLabel', 'ui.random'], ['tabSettingsLabel', 'ui.settings'], ['settingsTitle', 'ui.settings'],
-    ['settingsDone', 'ui.done'], ['langLabel', 'ui.language'], ['wordLangLabel', 'ui.wordLanguage'], ['uiLangLabel', 'ui.interfaceLanguage'], ['aboutLabel', 'ui.about']])
+    ['settingsDone', 'ui.done'], ['langLabel', 'ui.language'], ['wordLangLabel', 'ui.wordLanguage'], ['uiLangLabel', 'ui.interfaceLanguage'], ['aboutLabel', 'ui.about'],
+    ['welcomeTitle', 'ui.tagline'], ['welcome1', 'ui.welcome1'], ['welcome1b', 'ui.welcome1b'], ['welcome2', 'ui.welcome2'], ['welcome2b', 'ui.welcome2b'], ['welcome3', 'ui.welcome3'], ['welcome3b', 'ui.welcome3b'], ['welcomeGo', 'ui.continue']])
     if ($(id)) $(id).textContent = t(key);
   if ($('footLinks')) $('footLinks').innerHTML =
     `<a href="/about/">${esc(t('ui.about'))}</a>` +
@@ -696,7 +741,10 @@ $('out').addEventListener('click', e => {
   b.outerHTML = saveButton(word);
 });
 // The bottom bar: Search goes to the field, Saved goes home to the saved words.
-const setTab = id => ['tabSearch', 'tabSaved'].forEach(x => $(x) && $(x).classList.toggle('on', x === id));
+const setTab = id => {
+  onSaved = id === 'tabSaved';
+  ['tabSearch', 'tabSaved'].forEach(x => $(x) && $(x).classList.toggle('on', x === id));
+};
 if ($('tabSearch')) $('tabSearch').addEventListener('click', () => {
   setTab('tabSearch'); scrollTo({ top: 0, behavior: 'smooth' }); $('q').focus();
 });
@@ -748,6 +796,28 @@ if (linked) {
   renderWordOfTheDay();
 }
 
+// The opening, then, for someone new, the welcome. A reader who followed a link to a word gets the word.
+const WELCOME_KEY = 'wordroot.welcomed';
+function welcomeOnce() {
+  const box = $('welcome');
+  if (!box || linked || isEmbed()) return;
+  try {
+    if (localStorage.getItem(WELCOME_KEY)) return;
+    localStorage.setItem(WELCOME_KEY, '1');
+  } catch (e) { return; }   // storage off: never nag on every visit
+  box.showModal();
+}
+const splash = $('splash');
+if (splash && document.documentElement.classList.contains('opening')) {
+  const leave = () => {
+    if (splash.classList.contains('out')) return;
+    splash.classList.add('out');
+    setTimeout(() => { splash.remove(); welcomeOnce(); }, 300);
+  };
+  splash.addEventListener('click', leave);
+  setTimeout(leave, 1100);
+} else welcomeOnce();
+
 // Idle demo: after IDLE_MS of nobody touching the page, type through DEMO_WORDS one at a time.
 // Any touch, key, click or scroll ends it and the page is theirs; the demo comes back if
 // they walk away again. ponytail: plain timers, no library; reduced-motion visitors never see it.
@@ -759,7 +829,7 @@ let demoOn = false, demoAt = 0, idleTimer = null;
 async function demo() {
   demoOn = true;
   while (demoOn) {
-    if (document.hidden) { await sleep(1000); continue; }
+    if (document.hidden || [$('welcome'), $('settings')].some(d => d && d.open)) { await sleep(1000); continue; }   // never type behind a dialog
     const w = DEMO_WORDS[demoAt++ % DEMO_WORDS.length];
     $('q').value = '';
     for (const ch of w) { if (!demoOn) return; $('q').value += ch; await sleep(TYPE_MS); }

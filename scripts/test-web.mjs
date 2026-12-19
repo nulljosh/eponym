@@ -176,6 +176,12 @@ test('reads the etymology of the selected word language, not the first on the pa
   same(fr.map(c => c.ancestor), ['chat', 'cattus', 'catta']);
 });
 
+test('a dash in a template is "no word given", not an ancestor', async () => {
+  const page = '==English==\n===Etymology===\nBorrowed from {{bor|en|hi|-}} {{der|en|hi|जंगल}}.\n===Noun===\n';
+  const ctx = runPage({ lang: 'en', fetch: wiktionary(page) });
+  same((await ctx.eponymEtymology('jungle', 'en')).map(c => c.ancestor), ['जंगल']);
+});
+
 test('returns no etymology when the page has no section in that language', async () => {
   const ctx = runPage({ lang: 'en', fetch: wiktionary(CHAT_WIKITEXT) });
   same(await ctx.eponymEtymology('chat', 'ja'), []);

@@ -154,4 +154,9 @@ final class CatalogTests: XCTestCase {
     func testStripTagsTidiesSpacing() {
         XCTAssertEqual(Wiktionary.stripTags(" A <a href=\"x\">sailor</a> .  Old  <i>salt</i> ,"), "A sailor. Old salt,")
     }
+
+    func testADashIsNotAnAncestor() throws {
+        let page = "==English==\n===Etymology===\nBorrowed from {{bor|en|hi|-}} {{der|en|hi|जंगल}}.\n===Noun===\n"
+        XCTAssertEqual(try Wiktionary.chain(fromWikitext: page, section: "English").map(\.ancestor), ["जंगल"])
+    }
 }
