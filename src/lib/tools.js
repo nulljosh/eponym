@@ -97,7 +97,7 @@ async function etymology(w, section) {
   const chain = [];
   for (const x of m[1].matchAll(LINK_RE)) {
     const rel = REL[x[1].replace('+', '')];
-    if (rel && x[3]) chain.push({ relation: rel, langCode: x[2], ancestor: x[3] });
+    if (rel && x[3] && x[3] !== '-') chain.push({ relation: rel, langCode: x[2], ancestor: x[3] });
     if (chain.length >= MAX_CHAIN) break;
   }
   return chain;

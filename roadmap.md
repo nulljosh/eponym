@@ -219,5 +219,4 @@ Skipped on purpose: quizzes and word games, paywalled extra dictionaries, AI cha
 
 ## Ingested 2026-12-14
 - [ ] (Note "Eponym") Better UI and UX
-- [ ] (Eponym) Splash screen animation
 - [ ] (Eponym) Needs better name

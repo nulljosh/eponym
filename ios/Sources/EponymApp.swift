@@ -359,7 +359,7 @@ enum Wiktionary {
             let relKey = ns.substring(with: m.range(at: 1)).replacingOccurrences(of: "+", with: "")
             let langKey = ns.substring(with: m.range(at: 2))
             let ancestor = ns.substring(with: m.range(at: 3))
-            guard let rel = rels[relKey], !ancestor.isEmpty else { continue }
+            guard let rel = rels[relKey], !ancestor.isEmpty, ancestor != "-" else { continue }   // "-" is Wiktionary for "no word given"
             chain.append(ChainLink(rel: rel, langCode: langKey, ancestor: ancestor))
             if chain.count >= 10 { break }
         }
@@ -505,6 +505,68 @@ struct Splash: View {
     }
 }
 
+#if !ACTION_EXTENSION
+/// The welcome: what the app does, in three rows, for someone who has just installed it. The web shows the same one.
+struct WelcomeView: View {
+    @EnvironmentObject private var settings: Settings
+    @Environment(\.dismiss) private var dismiss
+    private let accent = Color(red: 0.039, green: 0.384, blue: 0.847)   // #0a62d8, tokens.css --accent
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(spacing: 32) {
+                    VStack(spacing: 12) {
+                        EponymMark().fill(accent).frame(width: 80, height: 80).accessibilityHidden(true)
+                        Text(settings.t("ui.tagline"))
+                            .font(.root(.title, .bold))
+                            .multilineTextAlignment(.center)
+                            .accessibilityAddTraits(.isHeader)
+                    }
+                    VStack(alignment: .leading, spacing: 24) {
+                        row("magnifyingglass", "ui.welcome1")
+                        row("arrow.triangle.branch", "ui.welcome2")
+                        row("bookmark", "ui.welcome3")
+                    }
+                }
+                .padding(.top, 48)
+                .padding(.horizontal, 32)
+                .padding(.bottom, 24)
+            }
+            Button { dismiss() } label: {
+                Text(settings.t("ui.continue"))
+                    .font(.root(.body, .semibold))
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .foregroundStyle(.white)
+                    .background(accent, in: Capsule())
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .keyboardShortcut(.defaultAction)
+            .padding(24)
+        }
+#if os(macOS)
+        .frame(width: 440, height: 520)
+#endif
+    }
+
+    private func row(_ symbol: String, _ key: String) -> some View {
+        HStack(alignment: .top, spacing: 16) {
+            Image(systemName: symbol)
+                .font(.title2)
+                .foregroundStyle(accent)
+                .frame(width: 32)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(settings.t(key)).font(.root(.body, .semibold))
+                Text(settings.t(key + "b")).font(.root(.subheadline)).foregroundStyle(.secondary)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+#endif
+
 /// Says a word aloud with the device's own voice, in the word's language when one is installed.
 @MainActor
 enum Voice {
@@ -615,6 +677,15 @@ struct ContentView: View {
     @State private var recent = Shelf.load(Shelf.recentKey)
     // Store screenshots launch with -UITEST_WORD and skip it.
     @State private var splash = UserDefaults.standard.string(forKey: "UITEST_WORD") == nil
+
+#if !ACTION_EXTENSION
+    /// Shown once, after the opening. Screenshots and UI tests launch with -UITEST_WORD and skip it.
+    @AppStorage("wordroot.welcomed") private var welcomed = false
+    private var showingWelcome: Binding<Bool> {
+        Binding(get: { !welcomed && !splash && UserDefaults.standard.string(forKey: "UITEST_WORD") == nil },
+                set: { if !$0 { welcomed = true } })
+    }
+#endif
 
     private func isSaved(_ word: String) -> Bool { saved.contains(ShelfWord(w: word, l: settings.wordLanguage)) }
 
@@ -727,6 +798,16 @@ struct ContentView: View {
         container
             .overlay { if splash { Splash(shown: $splash, ready: entry != nil || failed || wordOfTheDay == nil) } }
             .sheet(isPresented: $pro.showingPlans) { ProPlansView() }
+#if !ACTION_EXTENSION
+            .background {   // its own host: two sheets on one view drop one of them
+                Color.clear.sheet(isPresented: showingWelcome) {
+                    WelcomeView()
+                        .environmentObject(settings)
+                        .environment(\.locale, Locale(identifier: settings.uiLanguage))
+                        .environment(\.layoutDirection, settings.isRightToLeft ? .rightToLeft : .leftToRight)
+                }
+            }
+#endif
             .onSubmit(of: .search) { remember(query.trimmingCharacters(in: .whitespaces).lowercased()) }
 #if os(macOS)
             .sheet(isPresented: $showingSettings) { settingsPage }

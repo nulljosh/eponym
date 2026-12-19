@@ -99,7 +99,7 @@ class WiktionaryClient {
             val langCode = m.groupValues[2]
             val ancestor = m.groupValues[3]
             val label = REL_LABEL[rel]
-            if (label != null && ancestor.isNotBlank()) {
+            if (label != null && ancestor.isNotBlank() && ancestor != "-") {
                 chain.add(EtymologyStep(label, langCode, wordLanguage(langCode)?.english ?: langCode, ancestor))
             }
             if (chain.size >= 10) break
