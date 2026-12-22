@@ -213,6 +213,7 @@ Skipped on purpose: quizzes and word games, paywalled extra dictionaries, AI cha
 ## Ingested 2026-11-23
 
 - [ ] **Eponym**: QA UI (macOS + iOS)
+  - 2026-12-22: read through the code and fixed the emptied search field and German capitals. Still needs a look on a real iPhone and Mac.
   - Screenshots (not yet read): `notes/attachments/2026-11-23/22700-1.png`
 - [ ] **Eponym**: Copy this ui more
   - https://apps.apple.com/ca/app/lookup-english-dictionary-app/id872564448
