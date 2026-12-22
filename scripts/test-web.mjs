@@ -370,6 +370,36 @@ test('a ?q= link opens on that word', () => {
   assert.equal(ctx.__elements.q.value, 'nice');
 });
 
+test('changing the word language with a word open shows the home screen, not a blank page', () => {
+  const ctx = runPage({});
+  const { wotd, wordPicker, q } = ctx.__elements;
+  assert.equal(wotd.style.display, 'none', 'English opens on a word');
+  const picker = wordPicker.children[0];
+  picker.value = 'de';
+  picker.listeners.change();
+  assert.equal(ctx.eponymWordLanguage(), 'de');
+  assert.equal(q.value, '');
+  assert.equal(wotd.style.display, 'block');
+});
+
+test('a slow lookup never replaces a newer one, or lands on the home screen', async () => {
+  const base = wiktionary('', { en: { en: NOUN('A gloss.') } });
+  let release;
+  const gate = new Promise(r => { release = r; });
+  const fetch = async url => { if (url.includes('slow')) await gate; return base(url); };
+  const ctx = runPage({ fetch });
+  const { out } = ctx.__elements;
+  const older = ctx.eponymLookup('slow');
+  await ctx.eponymLookup('quick');
+  const left = ctx.eponymLookup('slowest');
+  ctx.goHome();
+  release();
+  await Promise.all([older, left]);
+  assert.equal(out.innerHTML, '', 'a lookup the reader left must not render');
+  await ctx.eponymLookup('quick');
+  assert.ok(out.innerHTML.includes('quick'), 'the newest lookup still renders');
+});
+
 test('the home screen ends with the prefix and suffix index', () => {
   const ctx = runPage({});
   ctx.renderWordOfTheDay();
