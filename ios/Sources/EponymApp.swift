@@ -814,7 +814,7 @@ struct ContentView: View {
 #endif
             .onChange(of: query) { _, q in
                 let word = q.trimmingCharacters(in: .whitespaces).lowercased()
-                search(word)
+                if word.isEmpty { showToday() } else { search(word) }
                 completionTask?.cancel()
                 guard word.count >= 2 else { completions = []; return }
                 completionTask = Task {
@@ -833,8 +833,7 @@ struct ContentView: View {
             // one language, and the chain's labels are rendered in the interface language.
             .onChange(of: settings.wordLanguage) { _, _ in
                 query = ""
-                entry = nil
-                if let w = wordOfTheDay { search(w) }
+                showToday()
             }
             // The interface language also picks the edition the definitions come from, so it
             // has to re-run the lookup rather than only re-render the labels.
@@ -1075,6 +1074,15 @@ struct ContentView: View {
                 .font(.root(.caption))
                 .foregroundStyle(.secondary)
         }
+    }
+
+    /// Back to the home screen. The last result goes first, or it would sit under the "Word of the day" label.
+    private func showToday() {
+        searchTask?.cancel()
+        entry = nil
+        failed = false
+        loading = false   // a cancelled search never gets to clear it
+        if let w = wordOfTheDay { search(w) }
     }
 
     private func search(_ word: String) {
