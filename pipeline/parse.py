@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
-"""v0: fetch sample words from Wiktionary API, extract etymology chains, write eponym.sqlite.
+"""Read words from the Wiktionary API or a full dump, extract etymology chains, write eponym.sqlite.
 
-ponytail: REST API + regex over wikitext for ~20 words; full dump parse with
-proper template handling is build-order step 2.
+By default the sample words are fetched one at a time from the API. With `--dump`, every entry
+in the chosen language is read from a downloaded enwiktionary pages-articles XML dump instead.
+ponytail: regex over wikitext; only the first Etymology section of an entry is read.
 
 Words are looked up in a chosen language (`--lang`, default English). The English Wiktionary
 carries entries for thousands of languages under one consistent set of etymology templates,
 so the language selects which `==Section==` of a page to read rather than which site to fetch.
 """
 import argparse
+import bz2
 import json
 import re
 import sqlite3
 import sys
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -23,7 +26,9 @@ DB = Path(__file__).parent / "eponym.sqlite"
 API = "https://en.wiktionary.org/w/api.php?action=parse&prop=wikitext&format=json&page={}"
 
 # etymology templates: {{inh|en|enm|water}}, {{der|...}}, {{bor|...}}, {{cog|...}}
-LINK_RE = re.compile(r"\{\{(inh\+?|der\+?|bor\+?|cog)\|[^|]*\|([^|}]+)\|([^|}]*)")
+LINK_RE = re.compile(r"\{\{(inh\+?|der\+?|bor\+?)\|[^|}]*\|([^|}]+)\|([^|}]*)")
+# {{cog|de|Wasser}} has no current-language param — lang is param 1, form param 2
+COG_RE = re.compile(r"\{\{(cog)\|([^|}]+)\|([^|}]*)")
 # {{root|en|ine-pro|*wed-}} — lang is param 2, root form param 3
 ROOT_RE = re.compile(r"\{\{root\|[^|]*\|([^|}]+)\|([^|}]+)")
 
@@ -74,16 +79,53 @@ def etymology_section(wikitext, section="English"):
     return m.group(1) if m else ""
 
 
+def edges(ety):
+    """(ancestor, ancestor_lang, relation) for every etymology template in a section."""
+    out = []
+    for kind, lang, ancestor in LINK_RE.findall(ety) + COG_RE.findall(ety):
+        if ancestor.strip() not in ("", "-"):  # "-" names the language without a term
+            out.append((ancestor.strip(), lang.strip(), REL[kind.rstrip("+")]))
+    for lang, form in ROOT_RE.findall(ety):
+        out.append((form.strip(), lang.strip(), "root"))
+    return out
+
+
+def dump_pages(path):
+    """(title, wikitext) for each main-namespace page of an XML dump, .bz2 or plain.
+
+    Streams: the full dump is far too large to hold in memory.
+    """
+    opener = bz2.open if str(path).endswith(".bz2") else open
+    with opener(path, "rb") as f:
+        context = ET.iterparse(f, events=("start", "end"))
+        _, root = next(context)
+        page = {}
+        for event, el in context:
+            if event != "end":
+                continue
+            tag = el.tag.rsplit("}", 1)[-1]  # drop the MediaWiki export namespace
+            if tag in ("title", "ns", "text"):
+                page[tag] = el.text or ""
+            elif tag == "page":
+                if page.get("ns") == "0":
+                    yield page.get("title", ""), page.get("text", "")
+                page = {}
+                root.clear()
+
+
 def main(argv=None):
     langs = word_languages()
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--lang", default="en", choices=sorted(langs),
                     help="language of the words to parse (default: en)")
     ap.add_argument("--words", nargs="+", help="override the sample word list")
+    ap.add_argument("--dump", type=Path,
+                    help="parse an enwiktionary pages-articles dump (.xml or .xml.bz2); "
+                         "every word in --lang unless --words is given")
     args = ap.parse_args(argv)
 
-    words = args.words or sample_words(args.lang)
-    if not words:
+    words = args.words or ([] if args.dump else sample_words(args.lang))
+    if not words and not args.dump:
         sys.exit(f"no sample words for {args.lang!r}; pass --words explicitly")
     section = langs[args.lang]
 
@@ -99,21 +141,29 @@ def main(argv=None):
     con.execute("DELETE FROM words WHERE lang=?", (args.lang,))
     con.execute("DELETE FROM edges WHERE lang=?", (args.lang,))
 
-    for word in words:
-        ety = etymology_section(fetch_wikitext(word), section)
+    if args.dump:
+        wanted = set(words)
+        pages = (
+            (title, text) for title, text in dump_pages(args.dump)
+            if (not wanted or title in wanted) and language_section(text, section)
+        )
+    else:
+        pages = ((word, fetch_wikitext(word)) for word in words)
+
+    total = 0
+    for word, wikitext in pages:
+        ety = etymology_section(wikitext, section)
+        found = edges(ety)
         con.execute("INSERT OR REPLACE INTO words VALUES (?,?,?)", (word, args.lang, ety.strip()))
-        for kind, lang, ancestor in LINK_RE.findall(ety):
-            if ancestor:
-                con.execute(
-                    "INSERT INTO edges VALUES (?,?,?,?,?)",
-                    (word, args.lang, ancestor.strip(), lang.strip(), REL[kind.rstrip("+")]),
-                )
-        for lang, form in ROOT_RE.findall(ety):
-            con.execute("INSERT INTO edges VALUES (?,?,?,?,?)", (word, args.lang, form.strip(), lang.strip(), "root"))
-        n = con.execute(
-            "SELECT COUNT(*) FROM edges WHERE word=? AND lang=?", (word, args.lang)
-        ).fetchone()[0]
-        print(f"{word}: {n} edges")
+        con.executemany(
+            "INSERT INTO edges VALUES (?,?,?,?,?)",
+            [(word, args.lang, *edge) for edge in found],
+        )
+        total += 1
+        if not args.dump:
+            print(f"{word}: {len(found)} edges")
+    if args.dump:
+        print(f"{total} words")
     con.commit()
     con.close()
     print(f"wrote {DB} ({args.lang})")
