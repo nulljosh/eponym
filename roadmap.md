@@ -214,7 +214,7 @@ Skipped on purpose: quizzes and word games, paywalled extra dictionaries, AI cha
 
 - [ ] **Eponym**: QA UI (macOS + iOS)
   - Screenshots (not yet read): `notes/attachments/2026-11-23/22700-1.png`
-- [ ] **Eponym**: Copy this ui more
+- [ ] **Eponym**: Copy this ui more. iPhone and Mac show the word on its photo as a picture card (2026-12-22); the web still has the photo as a backdrop.
   - https://apps.apple.com/ca/app/lookup-english-dictionary-app/id872564448
 
 ## Ingested 2026-12-14
