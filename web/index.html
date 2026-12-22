@@ -753,7 +753,12 @@ $('out').addEventListener('click', e => {
 // The bottom bar: Search goes to the field, Saved goes home to the saved words.
 const setTab = id => {
   onSaved = id === 'tabSaved';
-  ['tabSearch', 'tabSaved'].forEach(x => $(x) && $(x).classList.toggle('on', x === id));
+  ['tabSearch', 'tabSaved'].forEach(x => {
+    const el = $(x);
+    if (!el) return;
+    el.classList.toggle('on', x === id);
+    if (x === id) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
+  });
 };
 if ($('tabSearch')) $('tabSearch').addEventListener('click', () => {
   setTab('tabSearch'); scrollTo({ top: 0, behavior: 'smooth' }); $('q').focus();
