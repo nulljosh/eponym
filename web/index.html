@@ -531,12 +531,14 @@ async function setBgWord(word, defsPromise) {
 
 async function lookup(word, el) {
   const lang = wordLang;
+  clearTimeout(debounce);           // a half-typed word still waiting must not replace this one
+  const turn = el.turn = {};        // the newest lookup owns the element; slower, older ones step aside
   const defsP = definitions(word, lang);
   setBgWord(word, defsP.catch(() => null));
   el.innerHTML = `<p class="muted">${esc(t('ui.lookingUp'))}</p>`;
   try {
     const [defs, chain, ipa] = await Promise.all([defsP, etymology(word, lang), pronunciation(word, lang)]);
-    if (lang !== wordLang) return;  // the picker moved while we were in flight
+    if (lang !== wordLang || el.turn !== turn) return;  // the picker or the reader moved on while we were in flight
     if (!defs && !chain.length) {
       el.innerHTML = `<p class="muted">${esc(t('ui.nothingFoundFor', { word }))}</p>`;
       return;
@@ -550,7 +552,7 @@ async function lookup(word, el) {
         list.map(w => `<button type="button" class="kin" data-word="${esc(w)}" dir="auto" lang="${esc(lang)}">${esc(w)}</button>`).join('') + '</div></div>');
     });
   } catch {
-    el.innerHTML = `<p class="muted">${esc(t('ui.networkError'))}</p>`;
+    if (el.turn === turn) el.innerHTML = `<p class="muted">${esc(t('ui.networkError'))}</p>`;
   }
 }
 
@@ -620,6 +622,15 @@ function renderWordOfTheDay() {
   lookup(w, card);
 }
 
+/** Back to the home screen: drop the result, and any lookup still on its way to it. */
+function goHome() {
+  clearTimeout(debounce);
+  $('out').turn = null;
+  $('out').innerHTML = '';
+  renderWordOfTheDay();
+  $('wotd').style.display = 'block';
+}
+
 function wordLangPicker() {
   const sel = document.createElement('select');
   sel.setAttribute('aria-label', t('ui.wordLanguage'));
@@ -640,8 +651,7 @@ function wordLangPicker() {
     try { localStorage.setItem(WORD_LANG_KEY, wordLang); } catch (e) { /* storage disabled */ }
     // A word only exists in one language, so the current query is almost certainly stale.
     $('q').value = '';
-    $('out').innerHTML = '';
-    renderWordOfTheDay();
+    goHome();
   });
   return sel;
 }
@@ -699,7 +709,7 @@ $('q').addEventListener('input', e => {
     const list = await suggestions(word);
     if ($('q').value.trim().toLowerCase() === word) showSuggest(list);   // the reader may have typed on
   }, 150);
-  if (!word) { $('out').innerHTML = ''; renderWordOfTheDay(); $('wotd').style.display = 'block'; return; }
+  if (!word) { goHome(); return; }
   $('wotd').style.display = 'none';
   debounce = setTimeout(() => lookup(word, $('out')), 350);
 });
@@ -749,8 +759,8 @@ if ($('tabSearch')) $('tabSearch').addEventListener('click', () => {
   setTab('tabSearch'); scrollTo({ top: 0, behavior: 'smooth' }); $('q').focus();
 });
 if ($('tabSaved')) $('tabSaved').addEventListener('click', () => {
-  setTab('tabSaved'); $('q').value = ''; $('out').innerHTML = '';
-  renderWordOfTheDay(); $('wotd').style.display = 'block'; scrollTo({ top: 0, behavior: 'smooth' });
+  setTab('tabSaved'); $('q').value = '';
+  goHome(); scrollTo({ top: 0, behavior: 'smooth' });
 });
 $('q').addEventListener('focus', () => setTab('tabSearch'));
 if ($('tabSettings')) $('tabSettings').addEventListener('click', () => $('settings').showModal());
