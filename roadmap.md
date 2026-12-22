@@ -201,14 +201,14 @@ Skipped on purpose: quizzes and word games, paywalled extra dictionaries, AI cha
 
 ## Ingested 2026-10-30
 - [ ] Needs an advertisement/commercial
-- [ ] Needs Hermes' landing page and app style. Blocked: the landing is translated into 12 languages through i18n keys, so the rebuild waits on them.
+- [ ] Needs Hermes' landing page and app style. Blocked: the landing is translated into 12 languages through i18n keys, so the rebuild waits on them. Landing refresh asked again 2026-12-22 (Note "Eponym").
 
 ## Ingested 2026-10-31
 
 ## Ingested 2026-11-03
 
 ## Ingested 2026-11-13
-- [ ] Needs splash screen and onboarding process, plus skills for both. (`/onboarding` exists already; a splash skill does not.)
+- [ ] Needs splash screen and onboarding process, plus skills for both. (`/onboarding` exists already; a splash skill does not.) Splash screen asked again 2026-12-22 (Note "Eponym").
 
 ## Ingested 2026-11-23
 
