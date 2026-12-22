@@ -669,6 +669,7 @@ struct ContentView: View {
     @State private var loading = false
     @State private var failed = false
     @State private var showingSettings = false
+    @State private var onSaved = false   // the Saved tab was the last one tapped
     @State private var searchTask: Task<Void, Never>?
     @State private var completions: [String] = []
     @State private var kin: [String] = []
@@ -814,7 +815,8 @@ struct ContentView: View {
 #endif
             .onChange(of: query) { _, q in
                 let word = q.trimmingCharacters(in: .whitespaces).lowercased()
-                search(word)
+                if !word.isEmpty { onSaved = false }
+                search(word.isEmpty ? (wordOfTheDay ?? "") : word)   // cleared: home shows today's word, not the last one
                 completionTask?.cancel()
                 guard word.count >= 2 else { completions = []; return }
                 completionTask = Task {
@@ -864,8 +866,9 @@ struct ContentView: View {
         ScrollViewReader { proxy in
             Page {
 #if os(iOS)
+                // Home leads with today's word; the Saved tab brings the lists to the top.
                 // On the Mac these live in the sidebar.
-                if query.isEmpty {
+                if query.isEmpty && onSaved {
                     shelfSection("ui.saved", saved)
                     shelfSection("ui.recent", recent)
                 }
@@ -882,6 +885,12 @@ struct ContentView: View {
                 } else if !query.isEmpty {
                     Text(settings.t("ui.nothingFound"))
                 }
+#if os(iOS)
+                if query.isEmpty && !onSaved {
+                    shelfSection("ui.saved", saved)
+                    shelfSection("ui.recent", recent)
+                }
+#endif
                 // The prefix and suffix index closes the home screen; each capsule opens like any word.
                 if query.isEmpty, let affixes = Catalog.affixes[settings.wordLanguage], !affixes.isEmpty {
                     Section {
@@ -916,6 +925,7 @@ struct ContentView: View {
     private var tab: Binding<Int> {
         Binding(get: { showingSettings ? 3 : 0 }, set: {
             showingSettings = $0 == 3
+            onSaved = $0 == 1
             if $0 == 1 { query = "" } else if $0 == 2 { randomWord() }
         })
     }
