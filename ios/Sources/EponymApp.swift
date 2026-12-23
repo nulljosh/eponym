@@ -381,6 +381,18 @@ enum Wiktionary {
         return URL(string: source)
     }
 
+    /// What the reader typed as a word to look up: trimmed and lowercase, except in German, where a capital is part of a noun.
+    static func normalized(_ query: String, language: String) -> String {
+        let word = query.trimmingCharacters(in: .whitespaces)
+        return language == "de" ? word : word.lowercased()
+    }
+
+    /// The page titles to try, in order. Titles are case sensitive, so German tries the verb and the noun ("wasser", "Wasser").
+    static func spellings(_ word: String, language: String) -> [String] {
+        guard language == "de" else { return [word] }
+        return [word] + [word.lowercased(), word.capitalized].filter { $0 != word }
+    }
+
     /// Throws only on transport failure, so the UI can tell "offline" from "no such word".
     /// Only the etymology request can throw: a failed definition lookup leaves the etymology.
     static func entry(_ word: String, language: WordLanguage) async throws -> Entry? {
@@ -781,7 +793,7 @@ struct ContentView: View {
     }
 
     private func randomWord() {
-        let current = query.trimmingCharacters(in: .whitespaces).lowercased()
+        let current = Wiktionary.normalized(query, language: settings.wordLanguage)
         if let word = Catalog.wordsOfTheDay[settings.wordLanguage]?.filter({ $0 != current }).randomElement() {
             query = word
         }
@@ -808,13 +820,15 @@ struct ContentView: View {
                 }
             }
 #endif
-            .onSubmit(of: .search) { remember(query.trimmingCharacters(in: .whitespaces).lowercased()) }
+            .onSubmit(of: .search) { remember(Wiktionary.normalized(query, language: settings.wordLanguage)) }
 #if os(macOS)
             .sheet(isPresented: $showingSettings) { settingsPage }
 #endif
             .onChange(of: query) { _, q in
-                let word = q.trimmingCharacters(in: .whitespaces).lowercased()
-                search(word)
+                let typed = Wiktionary.normalized(q, language: settings.wordLanguage)
+                // An emptied field is the home screen again, so today's word comes back.
+                search(typed.isEmpty ? (wordOfTheDay ?? "") : typed)
+                let word = typed.lowercased()   // completions are lowercase
                 completionTask?.cancel()
                 guard word.count >= 2 else { completions = []; return }
                 completionTask = Task {
@@ -874,7 +888,7 @@ struct ContentView: View {
                     HStack { Spacer(); ProgressView(); Spacer() }
                 } else if let entry {
                     // Only today's word gets a label over it; a result is just the word.
-                    Section {} header: { entryHeader(query.isEmpty ? settings.t("ui.wotd") : nil, entry.word, ipa: entry.ipa) }
+                    Section {} header: { entryHeader(query.isEmpty && entry.word == wordOfTheDay ? settings.t("ui.wotd") : nil, entry.word, ipa: entry.ipa) }
                     entrySections(entry)
                 } else if failed {
                     // Reachable on launch with an empty query, so it cannot be gated on `query`.
@@ -1079,7 +1093,8 @@ struct ContentView: View {
 
     private func search(_ word: String) {
         searchTask?.cancel()
-        guard !word.isEmpty else { return }
+        // A cancelled lookup never clears its own spinner, so an empty search clears it here.
+        guard !word.isEmpty else { entry = nil; failed = false; loading = false; return }
         let language = settings.word
         searchTask = Task {
             try? await Task.sleep(for: .milliseconds(350))
@@ -1088,7 +1103,10 @@ struct ContentView: View {
             // Not `try?`: it flattens Entry?? to Entry?, which would merge a transport
             // failure back into the "no such word" case this whole branch exists to separate.
             do {
-                let result = try await Wiktionary.entry(word, language: language)
+                var result: Entry?
+                for spelling in Wiktionary.spellings(word, language: language.code) where result == nil {
+                    result = try await Wiktionary.entry(spelling, language: language)
+                }
                 guard !Task.isCancelled else { return }
                 entry = result
                 failed = false

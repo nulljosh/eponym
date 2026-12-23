@@ -9,4 +9,13 @@ final class ShelfTests: XCTestCase {
         XCTAssertEqual(list, [a, b])
         XCTAssertEqual(Shelf.adding(c, to: list, max: 8), [c, a, b], "the same word in another language is its own entry")
     }
+
+    // A German noun off the shelf keeps its capital; "wasser" alone finds nothing.
+    func testGermanKeepsItsCapitals() {
+        XCTAssertEqual(Wiktionary.normalized(" Nice ", language: "en"), "nice")
+        XCTAssertEqual(Wiktionary.normalized(" Wasser ", language: "de"), "Wasser")
+        XCTAssertEqual(Wiktionary.spellings("nice", language: "en"), ["nice"])
+        XCTAssertEqual(Wiktionary.spellings("wasser", language: "de"), ["wasser", "Wasser"])
+        XCTAssertEqual(Wiktionary.spellings("Gehen", language: "de"), ["Gehen", "gehen"])
+    }
 }
