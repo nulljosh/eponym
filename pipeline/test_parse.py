@@ -2,9 +2,11 @@
 """Parser unit tests (offline) plus a smoke check of eponym.sqlite when one has been built."""
 import sqlite3
 import sys
+import tempfile
 from pathlib import Path
 
-from parse import catalog, etymology_section, language_section, sample_words, word_languages
+from parse import (catalog, dump_pages, edges, etymology_section, language_section,
+                   sample_words, word_languages)
 
 # One page, two languages, two unrelated histories — the case that makes section scoping
 # load-bearing rather than cosmetic.
@@ -51,6 +53,28 @@ def test_every_word_list_names_a_selectable_language():
 def test_english_sample_words_are_present():
     assert "water" in sample_words("en")
     assert sample_words("cy") == [], "no list shipped for Welsh"
+
+
+def test_edges_read_cognates_and_skip_missing_terms():
+    ety = "{{inh|en|enm|water}}, {{der|en|la|-}}, {{cog|de|Wasser}}, {{root|en|ine-pro|*wed-}}"
+    assert edges(ety) == [
+        ("water", "enm", "inherited"),
+        ("Wasser", "de", "cognate"),
+        ("*wed-", "ine-pro", "root"),
+    ], edges(ety)
+
+
+def test_dump_pages_yields_only_dictionary_entries():
+    xml = (
+        '<mediawiki xmlns="http://www.mediawiki.org/xml/export-0.11/">'
+        "<page><title>chat</title><ns>0</ns><revision><text>==English==</text></revision></page>"
+        "<page><title>Talk:chat</title><ns>1</ns><revision><text>hi</text></revision></page>"
+        "</mediawiki>"
+    )
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "dump.xml"
+        path.write_text(xml, encoding="utf-8")
+        assert list(dump_pages(path)) == [("chat", "==English==")]
 
 
 def smoke_test_database():
