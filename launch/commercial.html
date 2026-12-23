@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eponym: 20 second commercial</title>
+<!-- A silent 20 second ad, 16:9. Open it full screen and record the screen; reload to play it again.
+     The word and its origin are the ones in screenshots/appstore/mac/en-US/02-origin.png.
+     With Reduce Motion on, only the closing card shows. -->
+<link rel="icon" href="../icon.svg">
+<link rel="stylesheet" href="../brand/tokens.css">
+<style>
+/* always the light palette, so every recording looks the same */
+:root { color-scheme: light; --bg: #ffffff; --text: #1d1d1f; --text2: #6e6e73; }
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  height: 100vh; overflow: hidden; display: grid; place-items: center;
+  background: var(--bg); color: var(--text); font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+/* sizes below are shares of the stage width, so it looks the same at any resolution */
+.stage { position: relative; width: min(100vw, 177.78vh); aspect-ratio: 16 / 9; container-type: size; }
+.scene {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 2cqw; text-align: center;
+  animation: scene var(--for) var(--at) both;
+}
+.rise { animation: rise .6s var(--at) ease-out both; }
+@keyframes scene { 0%, 100% { opacity: 0; } 10%, 90% { opacity: 1; } }
+@keyframes rise { from { opacity: 0; transform: translateY(1cqw); } }
+
+.word { font-size: 14cqw; font-weight: 700; letter-spacing: -.04em; line-height: 1; }
+.line { font-size: 3cqw; color: var(--text2); line-height: 1.3; }
+.ask { font-size: 5cqw; font-weight: 700; letter-spacing: -.022em; line-height: 1.2; }
+
+.chain { list-style: none; text-align: left; }
+.chain li { position: relative; padding: 0 0 2cqw 4cqw; }
+.chain li::before {
+  content: ""; position: absolute; left: 0; top: 1.1cqw;
+  width: 1.4cqw; height: 1.4cqw; border-radius: 50%; background: var(--accent);
+}
+.chain li:not(:last-child)::after {
+  content: ""; position: absolute; left: .6cqw; top: 2.5cqw; bottom: -1.1cqw;
+  width: .2cqw; background: var(--accent);
+}
+.chain b { display: block; font-size: 3cqw; line-height: 1.2; }
+.chain span { font-size: 1.7cqw; color: var(--text2); }
+
+.icon { width: 12cqw; height: 12cqw; }
+.credit { position: absolute; bottom: 3cqw; font-size: 1.2cqw; color: var(--text2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene, .rise { animation: none; }
+  .scene:not(.end) { display: none; }
+}
+</style>
+</head>
+<body>
+<main class="stage">
+  <section class="scene" style="--at: 0s; --for: 4s">
+    <p class="word">sinister</p>
+    <p class="line">You know what it means.</p>
+  </section>
+
+  <section class="scene" style="--at: 4s; --for: 4s">
+    <p class="ask">Do you know where it came from?</p>
+  </section>
+
+  <section class="scene" style="--at: 8s; --for: 7.5s">
+    <ol class="chain">
+      <li class="rise" style="--at: 8.5s"><b>sinister</b><span>English</span></li>
+      <li class="rise" style="--at: 9.4s"><b>sinistre</b><span>Middle English</span></li>
+      <li class="rise" style="--at: 10.3s"><b>senestre</b><span>Old French</span></li>
+      <li class="rise" style="--at: 11.2s"><b>sinister</b><span>Latin</span></li>
+    </ol>
+    <p class="ask rise" style="--at: 12.2s">In Latin, it meant left.</p>
+  </section>
+
+  <section class="scene end rise" style="--at: 15.5s">
+    <img class="icon" src="../icon.svg" alt="">
+    <h1 class="ask">Eponym</h1>
+    <p class="line">Look up a word and follow it back to its root.</p>
+    <p class="line">Free on the web, iPhone and Mac.<br>eponym.jaybulb.com</p>
+    <p class="credit">Word origins from Wiktionary (CC BY-SA 4.0)</p>
+  </section>
+</main>
+</body>
+</html>

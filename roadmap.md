@@ -200,7 +200,7 @@ Skipped on purpose: quizzes and word games, paywalled extra dictionaries, AI cha
 
 
 ## Ingested 2026-10-30
-- [ ] Needs an advertisement/commercial
+- [ ] Needs an advertisement/commercial. The 20 second ad is `launch/commercial.html`; still to do: record it as a video and post it.
 - [ ] Needs Hermes' landing page and app style. Blocked: the landing is translated into 12 languages through i18n keys, so the rebuild waits on them. Landing refresh asked again 2026-12-22 (Note "Eponym").
 
 ## Ingested 2026-10-31
