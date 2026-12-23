@@ -208,7 +208,7 @@ Skipped on purpose: quizzes and word games, paywalled extra dictionaries, AI cha
 ## Ingested 2026-11-03
 
 ## Ingested 2026-11-13
-- [ ] Needs splash screen and onboarding process, plus skills for both. (`/onboarding` exists already; a splash skill does not.) Splash screen asked again 2026-12-22 (Note "Eponym").
+- [ ] Needs splash screen and onboarding process, plus skills for both. (`/onboarding` exists already; the splash skill is drafted in `docs/skills/splash/SKILL.md`, not yet installed.) Splash screen asked again 2026-12-22 (Note "Eponym").
 
 ## Ingested 2026-11-23
 
