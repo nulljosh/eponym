@@ -320,7 +320,7 @@ enum Catalog {
         "ui.noDefinition": "Keine Definition gefunden.",
         "ui.nothingFoundFor": "Nichts gefunden für „{word}“.",
         "ui.nothingFound": "Nichts gefunden.",
-        "ui.networkError": "Netzwerkfehler – bitte erneut versuchen.",
+        "ui.networkError": "Netzwerkfehler. Bitte erneut versuchen.",
         "ui.offline": "Wiktionary ist nicht erreichbar. Prüfe deine Verbindung.",
         "ui.attribution": "Definitionen und Etymologien aus dem Wiktionary (CC BY-SA 4.0)",
         "ui.alsoOnApple": "Auch für iPhone und Mac als Eponym.",
