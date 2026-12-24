@@ -584,20 +584,25 @@ function wordOfTheDay() {
   return list[Math.floor(Date.now() / 864e5) % list.length];  // stable per calendar day
 }
 
-/** The home screen: the mascot, the word of the day, then saved and recent words. */
 let onSaved = false;   // the Saved tab is in front
-function renderWordOfTheDay() {
-  const w = wordOfTheDay();
-  $('wotd').innerHTML = '';
+/** Saved and recent words in the current word language. */
+function shelvesHTML() {
   const shelf = (key, items) => items.length ? `<div class="label">${esc(t(key))}</div><div class="shelf">` +
     items.map(e => `<button type="button" class="shelf-row" data-word="${esc(e.w)}" dir="auto" lang="${esc(e.l)}">${esc(e.w)}</button>`).join('') + '</div>' : '';
   const mine = k => readList(k).filter(e => e.l === wordLang);
-  const lists = document.createElement('div');
-  lists.className = 'shelves';
   // The Saved tab with nothing saved says how to save; without it the tab looked like it did nothing.
   const nothingSaved = onSaved && !mine(SAVED_KEY).length
     ? `<div class="label">${esc(t('ui.saved'))}</div><div class="shelf hint">${esc(t('ui.welcome3b'))}</div>` : '';
-  lists.innerHTML = nothingSaved + shelf('ui.saved', mine(SAVED_KEY)) + shelf('ui.recent', mine(RECENT_KEY));
+  return nothingSaved + shelf('ui.saved', mine(SAVED_KEY)) + shelf('ui.recent', mine(RECENT_KEY));
+}
+
+/** The home screen: the mascot, the word of the day, then saved and recent words. */
+function renderWordOfTheDay() {
+  const w = wordOfTheDay();
+  $('wotd').innerHTML = '';
+  const lists = document.createElement('div');
+  lists.className = 'shelves';
+  lists.innerHTML = shelvesHTML();
   // The prefix and suffix index closes the home screen; each capsule opens like any word.
   const affixes = i18n.affixes[wordLang] || [];
   const index = document.createElement('div');
@@ -738,6 +743,10 @@ $('out').addEventListener('click', e => {
     lookup(k.dataset.word, $('out'));
     return;
   }
+  cardButton(e);
+});
+/** The speak and save buttons on a word's card, the same for a result and for today's word. */
+function cardButton(e) {
   const sp = e.target.closest('.speak');
   if (sp) { speak(sp.dataset.word); return; }
   const b = e.target.closest('.save');
@@ -745,7 +754,9 @@ $('out').addEventListener('click', e => {
   const word = b.dataset.word;
   if (listed(SAVED_KEY, word)) forget(SAVED_KEY, word); else remember(SAVED_KEY, word, SAVED_MAX);
   b.outerHTML = saveButton(word);
-});
+  const lists = $('wotd').querySelector('.shelves');   // today's word sits next to the saved list
+  if (lists) lists.innerHTML = shelvesHTML();
+}
 // The bottom bar: Search goes to the field, Saved goes home to the saved words.
 const setTab = id => {
   onSaved = id === 'tabSaved';
@@ -782,7 +793,7 @@ if ($('tabRandom')) $('tabRandom').addEventListener('click', () => {
 
 $('wotd').addEventListener('click', e => {
   const r = e.target.closest('.shelf-row, .kin');
-  if (!r) return;
+  if (!r) { cardButton(e); return; }
   $('q').value = r.dataset.word;
   $('wotd').style.display = 'none';
   remember(RECENT_KEY, r.dataset.word, RECENT_MAX);
