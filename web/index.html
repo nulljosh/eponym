@@ -47,7 +47,7 @@
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
   /* ponytail: one flat per-word tint behind everything; a real photo of the word fades over it. */
-  #bg { position: fixed; inset: 0; z-index: -1; --hue: 210; background: hsl(var(--hue) 35% 90%); transition: background 1s ease; }
+  #bg { position: fixed; inset: 0; z-index: -1; --hue: 210; background: hsl(var(--hue) 25% 96%); transition: background 1s ease; }
   @media (prefers-color-scheme: dark) { #bg { background: hsl(var(--hue) 25% 14%); } }
   #bgPhoto { position: fixed; inset: 0; z-index: -1; background-size: cover; background-position: center; opacity: 0; transition: opacity .6s ease; }
   #bgPhoto.on { opacity: 1; }
@@ -146,7 +146,7 @@
   .shelf-row + .shelf-row::before { content: ''; position: absolute; top: 0; inset-inline: var(--s4) 0; height: 1px; background: var(--border); }
   #wotd > .label { margin-top: var(--s5); }
   .hint { padding: var(--s4); }
-  .affix-index { margin-top: var(--s5); }
+  .shelves, .affix-index { margin-top: var(--s5); }
   .affix-index .kin-list { padding: var(--s4); }
   .suggest { margin: var(--s2) 0 0; }
   .suggest[hidden] { display: none; }
@@ -475,11 +475,12 @@ function render(el, word, defs, chain, ipa) {
 }
 
 // ponytail: a stable hash of the word picks the hue, so the same word always paints the
-// same background and different words visibly differ, without fetching or storing anything.
+// same background, without fetching or storing anything. Only the blues, 200 to 239: the rest
+// of the wheel gave some words a beige or brown page.
 function hueForWord(word) {
   let h = 0;
   for (const c of word) h = (h * 31 + c.codePointAt(0)) >>> 0;
-  return h % 360;
+  return 200 + h % 40;
 }
 // The word's own Wikipedia photo, same source as iOS/Mac — best-effort, no key needed.
 /** A photo for the word: the Wikipedia article's lead image, else the best-ranked search result
@@ -591,7 +592,7 @@ function wordOfTheDay() {
   return list[Math.floor(Date.now() / 864e5) % list.length];  // stable per calendar day
 }
 
-/** The home screen: the mascot, saved and recent words, then the word of the day. */
+/** The home screen: the mascot, the word of the day, then saved and recent words. */
 let onSaved = false;   // the Saved tab is in front
 function renderWordOfTheDay() {
   const w = wordOfTheDay();
@@ -600,6 +601,7 @@ function renderWordOfTheDay() {
     items.map(e => `<button type="button" class="shelf-row" data-word="${esc(e.w)}" dir="auto" lang="${esc(e.l)}">${esc(e.w)}</button>`).join('') + '</div>' : '';
   const mine = k => readList(k).filter(e => e.l === wordLang);
   const lists = document.createElement('div');
+  lists.className = 'shelves';
   // The Saved tab with nothing saved says how to save; without it the tab looked like it did nothing.
   const nothingSaved = onSaved && !mine(SAVED_KEY).length
     ? `<div class="label">${esc(t('ui.saved'))}</div><div class="shelf hint">${esc(t('ui.welcome3b'))}</div>` : '';
@@ -618,7 +620,9 @@ function renderWordOfTheDay() {
   mascot.src = '/mascot.svg'; mascot.alt = ''; mascot.width = mascot.height = 64;
   mascot.style.cssText = 'display:block;margin:var(--s6) auto var(--s5)';
   const card = document.createElement('div');
-  $('wotd').append(mascot, lists, label, card, index);
+  // Today's word leads; the Saved tab brings the lists to the top.
+  if (onSaved) $('wotd').append(mascot, lists, label, card, index);
+  else $('wotd').append(mascot, label, card, lists, index);
   lookup(w, card);
 }
 

@@ -58,6 +58,16 @@ final class PaywallTests: XCTestCase {
         picture("family")
     }
 
+    /// Saved clears the search, so today's word comes back instead of the last result under its label.
+    func testClearingTheSearchBringsBackToday() {
+        launch(["-UITEST_WORD", "xylophone"])
+        waitFor("xylophone")
+        app.tabBars.buttons["Saved"].firstMatch.tap()
+        let screen = waitFor("Word of the day")
+        picture("home")
+        XCTAssertFalse(screen.contains("xylophone"), "the last result is still on screen: \(screen)")
+    }
+
     private func launch(_ arguments: [String]) {
         app.terminate()
         app.launchArguments = arguments
