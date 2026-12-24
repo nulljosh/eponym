@@ -200,22 +200,23 @@ Skipped on purpose: quizzes and word games, paywalled extra dictionaries, AI cha
 
 
 ## Ingested 2026-10-30
-- [ ] Needs an advertisement/commercial
-- [ ] Needs Hermes' landing page and app style. Blocked: the landing is translated into 12 languages through i18n keys, so the rebuild waits on them.
+- [ ] Needs an advertisement/commercial. The 20 second ad is `launch/commercial.mp4`; still to do: post it.
+- [ ] Needs Hermes' landing page and app style. Blocked: the landing is translated into 12 languages through i18n keys, so the rebuild waits on them. Landing refresh asked again 2026-12-22 (Note "Eponym").
 
 ## Ingested 2026-10-31
 
 ## Ingested 2026-11-03
 
 ## Ingested 2026-11-13
-- [x] Needs splash screen and onboarding process (iPhone, Mac and web).
-- [ ] Needs a splash skill. (`/onboarding` exists already; a splash skill does not.)
+- [x] Needs splash screen and onboarding process (iPhone, Mac and web). Splash screen asked again 2026-12-22 (Note "Eponym").
+- [ ] Needs a splash skill. (`/onboarding` exists already; the splash skill is drafted in `docs/skills/splash/SKILL.md`, not yet installed.)
 
 ## Ingested 2026-11-23
 
 - [ ] **Eponym**: QA UI (macOS + iOS)
+  - 2026-12-22: read through the code and fixed the emptied search field and German capitals. Still needs a look on a real iPhone and Mac.
   - Screenshots (not yet read): `notes/attachments/2026-11-23/22700-1.png`
-- [ ] **Eponym**: Copy this ui more
+- [ ] **Eponym**: Copy this ui more. iPhone and Mac show the word on its photo as a picture card (2026-12-22); the web still has the photo as a backdrop.
   - https://apps.apple.com/ca/app/lookup-english-dictionary-app/id872564448
 
 ## Ingested 2026-12-14

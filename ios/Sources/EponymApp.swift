@@ -381,6 +381,18 @@ enum Wiktionary {
         return URL(string: source)
     }
 
+    /// What the reader typed as a word to look up: trimmed and lowercase, except in German, where a capital is part of a noun.
+    static func normalized(_ query: String, language: String) -> String {
+        let word = query.trimmingCharacters(in: .whitespaces)
+        return language == "de" ? word : word.lowercased()
+    }
+
+    /// The page titles to try, in order. Titles are case sensitive, so German tries the verb and the noun ("wasser", "Wasser").
+    static func spellings(_ word: String, language: String) -> [String] {
+        guard language == "de" else { return [word] }
+        return [word] + [word.lowercased(), word.capitalized].filter { $0 != word }
+    }
+
     /// Throws only on transport failure, so the UI can tell "offline" from "no such word".
     /// Only the etymology request can throw: a failed definition lookup leaves the etymology.
     static func entry(_ word: String, language: WordLanguage) async throws -> Entry? {
@@ -407,36 +419,14 @@ private func hueForWord(_ word: String) -> Double {
 }
 
 /// One flat per-word tint behind the list. ponytail: no blobs, no gradients, no drift;
-/// the photo carries the mood when there is one, and a plain wash is quieter when there is not.
+/// the photo card carries the mood when there is one, and a plain wash keeps the text easy to read.
 private struct WordBackground: View {
     var hue: Double
 
     var body: some View {
-        Color(hue: hue / 360, saturation: 0.45, brightness: 0.55).ignoresSafeArea()
-    }
-}
-
-/// The word's own photo, cropped to fill and dimmed so list text stays legible over it.
-/// Falls back to the hue-blob wash when the word has no Wikipedia photo (proper nouns aside,
-/// most dictionary words — verbs, function words — never will).
-private struct PhotoBackground: View {
-    var url: URL?
-    var hue: Double
-
-    var body: some View {
         ZStack {
-            if let url {
-                AsyncImage(url: url) { imagePhase in
-                    if case .success(let image) = imagePhase {
-                        image.resizable().scaledToFill()
-                    } else {
-                        WordBackground(hue: hue)
-                    }
-                }
-            } else {
-                WordBackground(hue: hue)
-            }
-            // The Mac's cards are see-through where the iPhone's are solid, so it dims the photo further.
+            Color(hue: hue / 360, saturation: 0.45, brightness: 0.55)
+            // The Mac's cards are see-through where the iPhone's are solid, so it dims the tint further.
 #if os(macOS)
             Color.black.opacity(0.65)
 #else
@@ -444,6 +434,33 @@ private struct PhotoBackground: View {
 #endif
         }
         .ignoresSafeArea()
+    }
+}
+
+/// The word's own photo as a picture card behind the headword, like LookUp's word cards. It darkens
+/// towards the bottom, where the white text sits. Words with no Wikipedia photo (proper nouns aside,
+/// most dictionary words, verbs and function words, never will) get no card.
+private struct PhotoCard: View {
+    let url: URL
+
+    var body: some View {
+        Color.white.opacity(0.1)
+            .overlay {
+                AsyncImage(url: url) { image in
+                    image.resizable().scaledToFill()
+                } placeholder: {
+                    Color.clear
+                }
+            }
+            .overlay {
+                LinearGradient(stops: [.init(color: .clear, location: 0),
+                                       .init(color: .black.opacity(0.6), location: 0.5),
+                                       .init(color: .black.opacity(0.8), location: 1)],
+                               startPoint: .top, endPoint: .bottom)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .allowsHitTesting(false)   // the cropped-off part of the photo would still take taps
+            .accessibilityHidden(true)
     }
 }
 
@@ -737,7 +754,8 @@ struct ContentView: View {
 
     /// The line above an entry, with the save toggle at its end.
     /// The word itself, large, is the title; there is no app name on screen.
-    private func entryHeader(_ title: String?, _ word: String, ipa: String?) -> some View {
+    /// With a photo it sits at the foot of a picture card as wide as the cards below.
+    private func entryHeader(_ title: String?, _ word: String, ipa: String?, photo: URL?) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             if let title { Text(title).font(.root(.subheadline, .semibold)).textCase(nil) }
             HStack(alignment: .firstTextBaseline, spacing: 16) {
@@ -760,8 +778,12 @@ struct ContentView: View {
             }
             if let ipa { Text(verbatim: ipa).font(.root(.body)).opacity(0.8).textCase(nil) }
         }
+        .padding(photo == nil ? 0 : 20)
+        .frame(maxWidth: .infinity, minHeight: photo == nil ? nil : 280, alignment: .bottomLeading)
+        .background { if let photo { PhotoCard(url: photo) } }
         .padding(.bottom, 8)
         .foregroundStyle(.white)
+        .listRowInsets(photo == nil ? nil : EdgeInsets())
     }
 
     /// The Wiktionary edition whose definitions would be in the reader's own language.
@@ -782,7 +804,7 @@ struct ContentView: View {
     }
 
     private func randomWord() {
-        let current = query.trimmingCharacters(in: .whitespaces).lowercased()
+        let current = Wiktionary.normalized(query, language: settings.wordLanguage)
         if let word = Catalog.wordsOfTheDay[settings.wordLanguage]?.filter({ $0 != current }).randomElement() {
             query = word
         }
@@ -809,13 +831,15 @@ struct ContentView: View {
                 }
             }
 #endif
-            .onSubmit(of: .search) { remember(query.trimmingCharacters(in: .whitespaces).lowercased()) }
+            .onSubmit(of: .search) { remember(Wiktionary.normalized(query, language: settings.wordLanguage)) }
 #if os(macOS)
             .sheet(isPresented: $showingSettings) { settingsPage }
 #endif
             .onChange(of: query) { _, q in
-                let word = q.trimmingCharacters(in: .whitespaces).lowercased()
-                if word.isEmpty { showToday() } else { onSaved = false; search(word) }
+                let typed = Wiktionary.normalized(q, language: settings.wordLanguage)
+                // An emptied field is the home screen again, so today's word comes back.
+                if typed.isEmpty { showToday() } else { onSaved = false; search(typed) }
+                let word = typed.lowercased()   // completions are lowercase
                 completionTask?.cancel()
                 guard word.count >= 2 else { completions = []; return }
                 completionTask = Task {
@@ -859,7 +883,7 @@ struct ContentView: View {
             }
     }
 
-    /// The word page: cards on the word's own photo, in a reading column on wide screens.
+    /// The word page: cards on the word's own tint, in a reading column on wide screens.
     private var page: some View {
         ScrollViewReader { proxy in
             Page {
@@ -875,7 +899,7 @@ struct ContentView: View {
                     HStack { Spacer(); ProgressView(); Spacer() }
                 } else if let entry {
                     // Only today's word gets a label over it; a result is just the word.
-                    Section {} header: { entryHeader(query.isEmpty ? settings.t("ui.wotd") : nil, entry.word, ipa: entry.ipa) }
+                    Section {} header: { entryHeader(query.isEmpty && entry.word == wordOfTheDay ? settings.t("ui.wotd") : nil, entry.word, ipa: entry.ipa, photo: entry.photoURL) }
                     entrySections(entry)
                 } else if failed {
                     // Reachable on launch with an empty query, so it cannot be gated on `query`.
@@ -911,7 +935,7 @@ struct ContentView: View {
                 // Screenshots only: `-UITEST_SCROLL origin` (or `affixes`) scrolls to that section once the page is drawn.
                 if let target = UserDefaults.standard.string(forKey: "UITEST_SCROLL") { proxy.scrollTo(target, anchor: .top) }
             }
-            .background(PhotoBackground(url: entry?.photoURL, hue: hueForWord(entry?.word ?? wordOfTheDay ?? "eponym")))
+            .background(WordBackground(hue: hueForWord(entry?.word ?? wordOfTheDay ?? "eponym")))
         }
     }
 
@@ -985,7 +1009,7 @@ struct ContentView: View {
         }
         .searchable(text: $query, placement: .sidebar, prompt: Text(settings.t("ui.searchPlaceholder")))
         .navigationTitle("")   // no app name on screen: people know which app they opened
-        // The page sits on a dimmed photo; light mode's dark text and see-through cards vanish on it.
+        // The page sits on a dimmed tint; light mode's dark text and see-through cards vanish on it.
         .preferredColorScheme(.dark)
     }
 
@@ -1096,7 +1120,8 @@ struct ContentView: View {
 
     private func search(_ word: String) {
         searchTask?.cancel()
-        guard !word.isEmpty else { return }
+        // A cancelled lookup never clears its own spinner, so an empty search clears it here.
+        guard !word.isEmpty else { entry = nil; failed = false; loading = false; return }
         let language = settings.word
         searchTask = Task {
             try? await Task.sleep(for: .milliseconds(350))
@@ -1105,7 +1130,10 @@ struct ContentView: View {
             // Not `try?`: it flattens Entry?? to Entry?, which would merge a transport
             // failure back into the "no such word" case this whole branch exists to separate.
             do {
-                let result = try await Wiktionary.entry(word, language: language)
+                var result: Entry?
+                for spelling in Wiktionary.spellings(word, language: language.code) where result == nil {
+                    result = try await Wiktionary.entry(spelling, language: language)
+                }
                 guard !Task.isCancelled else { return }
                 entry = result
                 failed = false

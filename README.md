@@ -37,6 +37,7 @@ python3 scripts/gen-i18n.py --check   # verify they are current
 
 python3 pipeline/parse.py             # builds eponym.sqlite from English sample words
 python3 pipeline/parse.py --lang de   # ...or German, added alongside
+python3 pipeline/parse.py --dump enwiktionary-latest-pages-articles.xml.bz2  # every English word
 python3 pipeline/test_parse.py
 
 node scripts/test-web.mjs             # web app + landing page: i18n and lookup

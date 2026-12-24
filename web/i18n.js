@@ -629,18 +629,18 @@
       "ar": "ما الذي نجمعه"
     },
     "privacy.collect.p": {
-      "en": "Nothing. The app and website have no accounts, no sign-in, no analytics, and no advertising. We do not collect, store, or transmit any personal information, and nothing you type is sent to us.",
-      "es": "Nada. La app y el sitio web no tienen cuentas, ni inicio de sesión, ni analíticas, ni publicidad. No recopilamos, almacenamos ni transmitimos ninguna información personal, y nada de lo que escribes se nos envía.",
-      "fr": "Rien. L’application et le site n’ont ni comptes, ni connexion, ni analytique, ni publicité. Nous ne collectons, ne stockons et ne transmettons aucune information personnelle, et rien de ce que vous saisissez ne nous est envoyé.",
-      "de": "Nichts. App und Website haben keine Konten, keine Anmeldung, keine Analyse und keine Werbung. Wir erheben, speichern und übertragen keine personenbezogenen Daten, und nichts, was du eingibst, wird an uns gesendet.",
-      "pt": "Nada. A aplicação e o site não têm contas, início de sessão, análises nem publicidade. Não recolhemos, armazenamos nem transmitimos qualquer informação pessoal, e nada do que escreve nos é enviado.",
-      "it": "Niente. L’app e il sito non hanno account, accessi, analytics o pubblicità. Non raccogliamo, conserviamo né trasmettiamo alcuna informazione personale, e nulla di ciò che digiti ci viene inviato.",
-      "nl": "Niets. De app en de website hebben geen accounts, geen inloggen, geen analytics en geen advertenties. We verzamelen, bewaren en versturen geen persoonlijke gegevens, en niets van wat je typt wordt naar ons gestuurd.",
-      "ru": "Ничего. В приложении и на сайте нет аккаунтов, входа, аналитики и рекламы. Мы не собираем, не храним и не передаём никакой личной информации, и ничего из того, что вы вводите, к нам не попадает.",
-      "ja": "何も収集しません。アプリとウェブサイトにはアカウント、ログイン、アナリティクス、広告がありません。個人情報を収集・保存・送信することはなく、入力した内容が当方に送られることもありません。",
-      "zh-Hans": "什么都不收集。应用和网站没有账号、没有登录、没有分析统计、没有广告。我们不收集、不存储、不传输任何个人信息，你输入的内容也不会发送给我们。",
-      "ko": "아무것도 수집하지 않습니다. 앱과 웹사이트에는 계정, 로그인, 분석 도구, 광고가 없습니다. 어떠한 개인정보도 수집·저장·전송하지 않으며, 입력한 내용은 저희에게 전송되지 않습니다.",
-      "ar": "لا شيء. لا يحتوي التطبيق والموقع على حسابات أو تسجيل دخول أو تحليلات أو إعلانات. نحن لا نجمع أي معلومات شخصية ولا نخزّنها ولا ننقلها، ولا يُرسل إلينا أي شيء تكتبه."
+      "en": "Nothing. The app and website have no accounts, no sign-in, and no advertising. We do not collect, store, or transmit any personal information, and nothing you type is sent to us. The website counts visits with Cloudflare Web Analytics, which uses no cookies and does not follow you to other sites.",
+      "es": "Nada. La app y el sitio web no tienen cuentas, ni inicio de sesión, ni publicidad. No recopilamos, almacenamos ni transmitimos ninguna información personal, y nada de lo que escribes se nos envía. El sitio web cuenta las visitas con Cloudflare Web Analytics, que no usa cookies ni te sigue a otros sitios.",
+      "fr": "Rien. L’application et le site n’ont ni comptes, ni connexion, ni publicité. Nous ne collectons, ne stockons et ne transmettons aucune information personnelle, et rien de ce que vous saisissez ne nous est envoyé. Le site compte les visites avec Cloudflare Web Analytics, qui n’utilise pas de cookies et ne vous suit pas sur d’autres sites.",
+      "de": "Nichts. App und Website haben keine Konten, keine Anmeldung und keine Werbung. Wir erheben, speichern und übertragen keine personenbezogenen Daten, und nichts, was du eingibst, wird an uns gesendet. Die Website zählt Besuche mit Cloudflare Web Analytics, ohne Cookies und ohne dir auf andere Websites zu folgen.",
+      "pt": "Nada. A aplicação e o site não têm contas, início de sessão nem publicidade. Não recolhemos, armazenamos nem transmitimos qualquer informação pessoal, e nada do que escreve nos é enviado. O site conta as visitas com o Cloudflare Web Analytics, que não usa cookies nem o segue noutros sites.",
+      "it": "Niente. L’app e il sito non hanno account, accessi o pubblicità. Non raccogliamo, conserviamo né trasmettiamo alcuna informazione personale, e nulla di ciò che digiti ci viene inviato. Il sito conta le visite con Cloudflare Web Analytics, che non usa cookie e non ti segue su altri siti.",
+      "nl": "Niets. De app en de website hebben geen accounts, geen inloggen en geen advertenties. We verzamelen, bewaren en versturen geen persoonlijke gegevens, en niets van wat je typt wordt naar ons gestuurd. De website telt bezoeken met Cloudflare Web Analytics, zonder cookies en zonder je op andere sites te volgen.",
+      "ru": "Ничего. В приложении и на сайте нет аккаунтов, входа и рекламы. Мы не собираем, не храним и не передаём никакой личной информации, и ничего из того, что вы вводите, к нам не попадает. Сайт считает посещения с помощью Cloudflare Web Analytics: без файлов cookie и без слежки на других сайтах.",
+      "ja": "何も収集しません。アプリとウェブサイトにはアカウント、ログイン、広告がありません。個人情報を収集・保存・送信することはなく、入力した内容が当方に送られることもありません。ウェブサイトは Cloudflare Web Analytics で訪問数を数えます。Cookie は使わず、他のサイトで追跡することもありません。",
+      "zh-Hans": "什么都不收集。应用和网站没有账号、没有登录、没有广告。我们不收集、不存储、不传输任何个人信息，你输入的内容也不会发送给我们。网站使用 Cloudflare Web Analytics 统计访问量，不使用 Cookie，也不会在其他网站跟踪你。",
+      "ko": "아무것도 수집하지 않습니다. 앱과 웹사이트에는 계정, 로그인, 광고가 없습니다. 어떠한 개인정보도 수집·저장·전송하지 않으며, 입력한 내용은 저희에게 전송되지 않습니다. 웹사이트는 Cloudflare Web Analytics로 방문 수를 집계하며, 쿠키를 사용하지 않고 다른 사이트에서 추적하지 않습니다.",
+      "ar": "لا شيء. لا يحتوي التطبيق والموقع على حسابات أو تسجيل دخول أو إعلانات. نحن لا نجمع أي معلومات شخصية ولا نخزّنها ولا ننقلها، ولا يُرسل إلينا أي شيء تكتبه. يحصي الموقع الزيارات باستخدام Cloudflare Web Analytics دون ملفات تعريف ارتباط ودون تتبعك في مواقع أخرى."
     },
     "privacy.lookups.h": {
       "en": "Word lookups",
