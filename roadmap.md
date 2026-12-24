@@ -201,7 +201,7 @@ Skipped on purpose: quizzes and word games, paywalled extra dictionaries, AI cha
 
 ## Ingested 2026-10-30
 - [ ] Needs an advertisement/commercial. The 20 second ad is `launch/commercial.mp4`; still to do: post it.
-- [ ] Needs Hermes' landing page and app style. The landing now has a plain white layout built from Eponym's own brand kit, on the same i18n keys, so the translations no longer block it. Still open: matching Hermes itself (its design is not in this repo) and the app style. Landing refresh asked again 2026-12-22 (Note "Eponym").
+- [ ] Needs Hermes' landing page and app style. The landing now has a plain white layout built from Eponym's own brand kit, on the same i18n keys, so the translations no longer block it. The web, iPhone and Mac apps now keep the background behind a word to cool blue greys, never beige or brown. Still open: matching Hermes itself, landing and app (its design is not in this repo). Landing refresh asked again 2026-12-22 (Note "Eponym").
 
 ## Ingested 2026-10-31
 

@@ -34,7 +34,7 @@ Defined in `tokens.css`. Light first, dark follows the system.
 | Secondary text | `#666666` | 60% of text |
 | Border | `#e8e8e8` | 10% of text |
 
-The ink is a navy, never pure black. Blue is the only accent and appears on actions and links, nowhere else. Each word also gets one flat tint behind it, a single hue picked from the word. When a photo of the word exists it replaces the tint. No gradients on the page, only in the icon.
+The ink is a navy, never pure black. Blue is the only accent and appears on actions and links, nowhere else. Each word also gets one flat tint behind it, a single cool hue picked from the word (200 to 239, never beige or brown). On the light web page it is a near-white cool grey. When a photo of the word exists it replaces the tint. No gradients on the page, only in the icon.
 
 ## Type
 Root Sans, our own face. It is Inter 4.1 renamed (SIL Open Font License, the license ships in `fonts/OFL.txt`), the open typeface closest to San Francisco: proportionally spaced, sans serif, built for screens. Full Latin, Greek and Cyrillic, because roots arrive in all three. Four weights: Regular, Medium, Semibold, Bold. `scripts/gen_font.py` builds it and `--check` proves it.

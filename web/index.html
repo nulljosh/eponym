@@ -47,7 +47,7 @@
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
   /* ponytail: one flat per-word tint behind everything; a real photo of the word fades over it. */
-  #bg { position: fixed; inset: 0; z-index: -1; --hue: 210; background: hsl(var(--hue) 35% 90%); transition: background 1s ease; }
+  #bg { position: fixed; inset: 0; z-index: -1; --hue: 210; background: hsl(var(--hue) 25% 96%); transition: background 1s ease; }
   @media (prefers-color-scheme: dark) { #bg { background: hsl(var(--hue) 25% 14%); } }
   #bgPhoto { position: fixed; inset: 0; z-index: -1; background-size: cover; background-position: center; opacity: 0; transition: opacity .6s ease; }
   #bgPhoto.on { opacity: 1; }
@@ -475,11 +475,12 @@ function render(el, word, defs, chain, ipa) {
 }
 
 // ponytail: a stable hash of the word picks the hue, so the same word always paints the
-// same background and different words visibly differ, without fetching or storing anything.
+// same background, without fetching or storing anything. Only the blues, 200 to 239: the rest
+// of the wheel gave some words a beige or brown page.
 function hueForWord(word) {
   let h = 0;
   for (const c of word) h = (h * 31 + c.codePointAt(0)) >>> 0;
-  return h % 360;
+  return 200 + h % 40;
 }
 // The word's own Wikipedia photo, same source as iOS/Mac — best-effort, no key needed.
 /** A photo for the word: the Wikipedia article's lead image, else the best-ranked search result
