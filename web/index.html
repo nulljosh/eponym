@@ -46,13 +46,9 @@
   * { box-sizing: border-box; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
-  /* ponytail: one flat per-word tint behind everything; a real photo of the word fades over it. */
+  /* ponytail: one flat per-word tint behind everything; the word's photo sits in its picture card. */
   #bg { position: fixed; inset: 0; z-index: -1; --hue: 210; background: hsl(var(--hue) 25% 96%); transition: background 1s ease; }
   @media (prefers-color-scheme: dark) { #bg { background: hsl(var(--hue) 25% 14%); } }
-  #bgPhoto { position: fixed; inset: 0; z-index: -1; background-size: cover; background-position: center; opacity: 0; transition: opacity .6s ease; }
-  #bgPhoto.on { opacity: 1; }
-  #bgPhoto::after { content: ''; position: absolute; inset: 0;
-    background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 70%, transparent), color-mix(in srgb, var(--bg) 14%, transparent) 300px); }
 
   body {
     font: 17px/24px "Root Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -132,6 +128,15 @@
   /* the word with its save button beside it */
   .card-head { display: flex; align-items: flex-start; gap: var(--s2); }
   .card-head h2 { flex: 1; min-width: 0; }
+  /* the word's photo as a picture card at the top of the entry, like the iPhone and Mac; it darkens
+     towards the bottom, where the white headword sits */
+  .hero { position: relative; overflow: hidden; margin: 0 0 var(--s5); padding: var(--s5); min-height: 280px; display: flex; flex-direction: column; justify-content: flex-end;
+    border-radius: var(--r-group); background-color: #3a4048; background-size: cover; background-position: center; color: #fff; }
+  .hero::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, .6) 50%, rgba(0, 0, 0, .8) 100%); }
+  .hero > * { position: relative; }
+  .hero .save, .hero .save[aria-pressed="true"] { color: #fff; }
+  .hero .ipa { color: rgba(255, 255, 255, .8); }
   .save { flex: none; width: 40px; height: 40px; margin-top: 1px; border-radius: var(--r-pill); border: 0; background: none; color: var(--text2); cursor: pointer; display: grid; place-items: center; }
   .save svg { width: 22px; height: 22px; }
   .save[aria-pressed="true"] { color: var(--accent); }
@@ -226,7 +231,6 @@
 <body>
 <div id="splash" aria-hidden="true"><svg viewBox="0 0 1024 1024" fill="currentColor"><path pathLength="1" d="M512 310V462C512 570 340 562 340 712M512 462C512 570 684 562 684 712" fill="none" stroke="currentColor" stroke-width="76" stroke-linecap="round" stroke-linejoin="round"/><circle cx="512" cy="284" r="104"/><circle cx="340" cy="738" r="88"/><circle cx="684" cy="738" r="88"/></svg></div>
 <div id="bg"></div>
-<div id="bgPhoto"></div>
 <main>
 <div class="search">
     <input type="search" id="q" autofocus autocapitalize="none">
@@ -438,13 +442,14 @@ function ancestorURL(ancestor, langCode) {
   return `${WIKI}/wiki/${encodeURIComponent(ancestor)}${name ? '#' + encodeURIComponent(slug) : ''}`;
 }
 
-function render(el, word, defs, chain, ipa) {
+function render(el, word, defs, chain, ipa, photo) {
   // dir="auto" throughout: the headword and its ancestors can be in any script — an Arabic
   // ancestor inside an English page, or a Latin one inside an Arabic page — and each element
   // has to pick up its own direction independently of the page's.
-  let html = '<div class="card">' +
-    `<div class="card-head"><h2 dir="auto" lang="${esc(wordLang)}">${esc(word)}</h2>${speakButton(word)}${saveButton(word)}</div>` +
+  const head = `<div class="card-head"><h2 dir="auto" lang="${esc(wordLang)}">${esc(word)}</h2>${speakButton(word)}${saveButton(word)}</div>` +
     (ipa ? `<div class="ipa">${esc(ipa)}</div>` : '');
+  // With a photo the headword sits on it as a picture card, as on the iPhone and Mac.
+  let html = photo ? `<div class="card"><div class="hero">${head}</div>` : `<div class="card">${head}`;
   if (defs && defs.groups.length) {
     for (const g of defs.groups) {
       // Glosses are prose in the edition's own language, not the looked-up word's.
@@ -472,6 +477,8 @@ function render(el, word, defs, chain, ipa) {
       '</ul></div>';
   }
   el.innerHTML = html + '</div>';
+  // Set outside the markup: the photo's URL is not escaped for a CSS string inside an attribute.
+  if (photo) el.querySelector('.hero').style.backgroundImage = `url("${photo}")`;
 }
 
 // ponytail: a stable hash of the word picks the hue, so the same word always paints the
@@ -485,7 +492,7 @@ function hueForWord(word) {
 // The word's own Wikipedia photo, same source as iOS/Mac — best-effort, no key needed.
 /** A photo for the word: the Wikipedia article's lead image, else the best-ranked search result
  *  that has one, else a Wikimedia Commons match. Thumbnails only, so it paints fast. */
-// Wikimedia serves any standard width from the same URL; the summary hands back 320px, too soft for a full-bleed backdrop.
+// Wikimedia serves any standard width from the same URL; the summary hands back 320px, too soft for a full-width picture card.
 const big = u => u.replace(/\/\d+px-/, '/1280px-');
 const STOP = new Set(['that','with','from','whic','havi','used','this','thei','ther','othe','some','whos','wher','when','such','also','into','than','then','them','have','been','were','will','woul','coul','abou','typi','usual','espec','makin','makes','being','being','kind','type','form','thing','one','who']);
 const stems = t => (String(t || '').toLowerCase().match(/[a-z]{4,}/g) || []).map(w => w.slice(0, 5)).filter(w => !STOP.has(w));
@@ -511,40 +518,25 @@ async function photoFor(word, defText) {
   return null;
 }
 
-let bgToken = 0;
-async function setBgWord(word, defsPromise) {
-  $('bg').style.setProperty('--hue', hueForWord(word));
-  const token = ++bgToken;
-  const photo = $('bgPhoto');
-  photo.classList.remove('on');
-  let defText = '';
-  try { const d = await defsPromise; if (d) defText = d.groups.slice(0, 2).flatMap(g => g.defs.slice(0, 3)).join(' '); } catch { /* no definition: fall back to a title match */ }
-  if (token !== bgToken) return;
-  const src = await photoFor(word, defText);
-  if (token !== bgToken) return;  // a newer search landed while this one was in flight
-  if (src) {
-    photo.style.backgroundImage = `url("${src}")`;
-    photo.classList.add('on');
-  } else {
-    photo.style.backgroundImage = '';
-  }
-}
-
 async function lookup(word, el) {
   const lang = wordLang;
   clearTimeout(debounce);           // a half-typed word still waiting must not replace this one
   const turn = el.turn = {};        // the newest lookup owns the element; slower, older ones step aside
   const defsP = definitions(word, lang);
-  setBgWord(word, defsP.catch(() => null));
+  $('bg').style.setProperty('--hue', hueForWord(word));
+  // The photo is picked to match the definition, so it waits for the definition; no definition means a title match.
+  const photoP = defsP.catch(() => null)
+    .then(d => photoFor(word, d ? d.groups.slice(0, 2).flatMap(g => g.defs.slice(0, 3)).join(' ') : ''))
+    .catch(() => null);
   el.innerHTML = `<p class="muted">${esc(t('ui.lookingUp'))}</p>`;
   try {
-    const [defs, chain, ipa] = await Promise.all([defsP, etymology(word, lang), pronunciation(word, lang)]);
+    const [defs, chain, ipa, photo] = await Promise.all([defsP, etymology(word, lang), pronunciation(word, lang), photoP]);
     if (lang !== wordLang || el.turn !== turn) return;  // the picker or the reader moved on while we were in flight
     if (!defs && !chain.length) {
       el.innerHTML = `<p class="muted">${esc(t('ui.nothingFoundFor', { word }))}</p>`;
       return;
     }
-    render(el, word, defs, chain, ipa);
+    render(el, word, defs, chain, ipa, photo);
     // Relatives come from a second search, so the entry paints first and they join when they land,
     // on this very card: a later lookup may have replaced it by then.
     const card = el.querySelector && el.querySelector('.card');
