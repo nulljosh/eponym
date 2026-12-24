@@ -686,6 +686,7 @@ struct ContentView: View {
     @State private var loading = false
     @State private var failed = false
     @State private var showingSettings = false
+    @State private var onSaved = false   // the Saved tab was the last one tapped
     @State private var searchTask: Task<Void, Never>?
     @State private var completions: [String] = []
     @State private var kin: [String] = []
@@ -837,7 +838,7 @@ struct ContentView: View {
             .onChange(of: query) { _, q in
                 let typed = Wiktionary.normalized(q, language: settings.wordLanguage)
                 // An emptied field is the home screen again, so today's word comes back.
-                search(typed.isEmpty ? (wordOfTheDay ?? "") : typed)
+                if typed.isEmpty { showToday() } else { onSaved = false; search(typed) }
                 let word = typed.lowercased()   // completions are lowercase
                 completionTask?.cancel()
                 guard word.count >= 2 else { completions = []; return }
@@ -857,8 +858,7 @@ struct ContentView: View {
             // one language, and the chain's labels are rendered in the interface language.
             .onChange(of: settings.wordLanguage) { _, _ in
                 query = ""
-                entry = nil
-                if let w = wordOfTheDay { search(w) }
+                showToday()
             }
             // The interface language also picks the edition the definitions come from, so it
             // has to re-run the lookup rather than only re-render the labels.
@@ -888,8 +888,9 @@ struct ContentView: View {
         ScrollViewReader { proxy in
             Page {
 #if os(iOS)
+                // Home leads with today's word; the Saved tab brings the lists to the top.
                 // On the Mac these live in the sidebar.
-                if query.isEmpty {
+                if query.isEmpty && onSaved {
                     shelfSection("ui.saved", saved)
                     shelfSection("ui.recent", recent)
                 }
@@ -906,6 +907,12 @@ struct ContentView: View {
                 } else if !query.isEmpty {
                     Text(settings.t("ui.nothingFound"))
                 }
+#if os(iOS)
+                if query.isEmpty && !onSaved {
+                    shelfSection("ui.saved", saved)
+                    shelfSection("ui.recent", recent)
+                }
+#endif
                 // The prefix and suffix index closes the home screen; each capsule opens like any word.
                 if query.isEmpty, let affixes = Catalog.affixes[settings.wordLanguage], !affixes.isEmpty {
                     Section {
@@ -940,6 +947,7 @@ struct ContentView: View {
     private var tab: Binding<Int> {
         Binding(get: { showingSettings ? 3 : 0 }, set: {
             showingSettings = $0 == 3
+            onSaved = $0 == 1
             if $0 == 1 { query = "" } else if $0 == 2 { randomWord() }
         })
     }
@@ -1099,6 +1107,15 @@ struct ContentView: View {
                 .font(.root(.caption))
                 .foregroundStyle(.secondary)
         }
+    }
+
+    /// Back to the home screen. The last result goes first, or it would sit under the "Word of the day" label.
+    private func showToday() {
+        searchTask?.cancel()
+        entry = nil
+        failed = false
+        loading = false   // a cancelled search never gets to clear it
+        if let w = wordOfTheDay { search(w) }
     }
 
     private func search(_ word: String) {
