@@ -411,11 +411,11 @@ enum Wiktionary {
 // MARK: - UI
 
 /// Stable per-word hue (same formula as web's `hueForWord`), so the same word always paints
-/// the same background across platforms.
+/// the same hue across platforms. Only the blues, 200 to 239: never beige or brown.
 private func hueForWord(_ word: String) -> Double {
     var h: UInt32 = 0
     for scalar in word.unicodeScalars { h = h &* 31 &+ scalar.value }
-    return Double(h % 360)
+    return Double(200 + h % 40)
 }
 
 /// One flat per-word tint behind the list. ponytail: no blobs, no gradients, no drift;
