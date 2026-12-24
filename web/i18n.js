@@ -408,7 +408,7 @@
       "en": "Network error. Try again.",
       "es": "Error de red: inténtalo de nuevo.",
       "fr": "Erreur réseau. Réessayez.",
-      "de": "Netzwerkfehler – bitte erneut versuchen.",
+      "de": "Netzwerkfehler. Bitte erneut versuchen.",
       "pt": "Erro de rede. Tente novamente.",
       "it": "Errore di rete. Riprova.",
       "nl": "Netwerkfout. Probeer het opnieuw.",
