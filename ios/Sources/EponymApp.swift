@@ -891,6 +891,14 @@ struct ContentView: View {
                 // Home leads with today's word; the Saved tab brings the lists to the top.
                 // On the Mac these live in the sidebar.
                 if query.isEmpty && onSaved {
+                    // With nothing saved, say how to save; without it the tab looks like it did nothing.
+                    if !saved.contains(where: { $0.l == settings.wordLanguage }) {
+                        Section {
+                            Text(settings.t("ui.welcome3b"))
+                        } header: {
+                            Text(settings.t("ui.saved")).font(.root(.subheadline, .semibold)).foregroundStyle(.white)
+                        }
+                    }
                     shelfSection("ui.saved", saved)
                     shelfSection("ui.recent", recent)
                 }

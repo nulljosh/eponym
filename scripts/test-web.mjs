@@ -329,6 +329,19 @@ test('saved and recent words show on the home screen, only for the current word 
   assert.ok(ctx.saveButton('muscle').includes('aria-pressed="false"'));
 });
 
+test('the save button on today\'s word saves it and lists it straight away', () => {
+  const store = {};
+  const ctx = runPage({ store });
+  const { wotd } = ctx.__elements;
+  const lists = makeElement();
+  wotd.querySelector = sel => (sel === '.shelves' ? lists : null);
+  const button = { dataset: { word: 'nice' }, outerHTML: '' };
+  wotd.listeners.click({ target: { closest: sel => (sel === '.save' ? button : null) } });
+  same(JSON.parse(store['wordroot.saved']), [{ w: 'nice', l: 'en' }]);
+  assert.ok(button.outerHTML.includes('aria-pressed="true"'));
+  assert.ok(lists.innerHTML.includes('data-word="nice"'));
+});
+
 test('the pronunciation is the first IPA transcription, skipping named params', () => {
   const ctx = runPage({});
   assert.equal(ctx.ipaFrom('* {{a|UK}} {{IPA|en|/wɜːd/|[wɜːd]|a=RP}}'), '/wɜːd/');
