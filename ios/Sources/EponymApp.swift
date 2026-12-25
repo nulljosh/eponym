@@ -863,7 +863,8 @@ struct ContentView: View {
             // The interface language also picks the edition the definitions come from, so it
             // has to re-run the lookup rather than only re-render the labels.
             .onChange(of: settings.uiLanguage) { _, _ in
-                search(query.isEmpty ? (wordOfTheDay ?? "") : query)
+                let typed = Wiktionary.normalized(query, language: settings.wordLanguage)
+                search(typed.isEmpty ? (wordOfTheDay ?? "") : typed)
             }
             .task {
                 // Screenshots only: `-UITEST_WORD nostalgia` opens on that word instead of the word of the day.
@@ -873,13 +874,17 @@ struct ContentView: View {
             }
             // Shortcuts, Siri, Spotlight, the share sheet and the Mac Services menu hand words over through the inbox.
             .onReceive(Inbox.shared.$word.compactMap { $0 }) { word in
+                showingSettings = false   // or the word would open behind Settings
                 query = word
                 remember(word)
                 Inbox.shared.word = nil
             }
             // The widget opens its word here: eponym://word/<word> (wordroot:// still works for links made before the rename).
             .onOpenURL { url in
-                if ["eponym", "wordroot"].contains(url.scheme ?? ""), url.host == "word", !url.lastPathComponent.isEmpty { query = url.lastPathComponent }
+                if ["eponym", "wordroot"].contains(url.scheme ?? ""), url.host == "word", !url.lastPathComponent.isEmpty {
+                    showingSettings = false
+                    query = url.lastPathComponent
+                }
             }
     }
 
