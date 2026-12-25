@@ -680,6 +680,7 @@ enum Shelf {
 
 struct ContentView: View {
     @EnvironmentObject private var settings: Settings
+    @Environment(\.scenePhase) private var scenePhase
     @ObservedObject private var pro = ProStore.shared
     @State private var query = ""
     @State private var entry: Entry?
@@ -831,7 +832,14 @@ struct ContentView: View {
                 }
             }
 #endif
-            .onSubmit(of: .search) { remember(Wiktionary.normalized(query, language: settings.wordLanguage)) }
+            .onSubmit(of: .search) {
+                remember(Wiktionary.normalized(query, language: settings.wordLanguage))
+                if failed { reload() }   // the field has not changed, so nothing else would try again
+            }
+            // Back from turning the connection on: try again. Today's word has nothing to submit.
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active && failed { reload() }
+            }
 #if os(macOS)
             .sheet(isPresented: $showingSettings) { settingsPage }
 #endif
@@ -862,10 +870,7 @@ struct ContentView: View {
             }
             // The interface language also picks the edition the definitions come from, so it
             // has to re-run the lookup rather than only re-render the labels.
-            .onChange(of: settings.uiLanguage) { _, _ in
-                let typed = Wiktionary.normalized(query, language: settings.wordLanguage)
-                search(typed.isEmpty ? (wordOfTheDay ?? "") : typed)
-            }
+            .onChange(of: settings.uiLanguage) { _, _ in reload() }
             .task {
                 // Screenshots only: `-UITEST_WORD nostalgia` opens on that word instead of the word of the day.
                 if let w = UserDefaults.standard.string(forKey: "UITEST_WORD") { query = w } else if query.isEmpty, let w = wordOfTheDay { search(w) }
@@ -1129,6 +1134,12 @@ struct ContentView: View {
         failed = false
         loading = false   // a cancelled search never gets to clear it
         if let w = wordOfTheDay { search(w) }
+    }
+
+    /// Looks up what is on screen again: the typed word, or today's on the home screen.
+    private func reload() {
+        let typed = Wiktionary.normalized(query, language: settings.wordLanguage)
+        search(typed.isEmpty ? (wordOfTheDay ?? "") : typed)
     }
 
     private func search(_ word: String) {
