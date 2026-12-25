@@ -329,6 +329,16 @@ test('saved and recent words show on the home screen, only for the current word 
   assert.ok(ctx.saveButton('muscle').includes('aria-pressed="false"'));
 });
 
+test('going from Saved back to Search puts today\'s word first again', () => {
+  const ctx = runPage({ lang: 'ru' });
+  const { q, wotd } = ctx.__elements;
+  vm.runInContext('onSaved = true', ctx);
+  wotd.children.length = 0;
+  q.listeners.focus();
+  assert.equal(wotd.children.length, 5, 'the home screen is drawn again');
+  assert.equal(wotd.children[3].className, 'shelves', 'the lists follow today\'s word');
+});
+
 test('the save button on today\'s word saves it and lists it straight away', () => {
   const store = {};
   const ctx = runPage({ store });
