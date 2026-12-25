@@ -208,7 +208,6 @@ Skipped on purpose: quizzes and word games, paywalled extra dictionaries, AI cha
 ## Ingested 2026-11-03
 
 ## Ingested 2026-11-13
-- [x] Needs splash screen and onboarding process (iPhone, Mac and web). Splash screen asked again 2026-12-22 (Note "Eponym").
 - [ ] Needs a splash skill. (`/onboarding` exists already; the splash skill is drafted in `docs/skills/splash/SKILL.md`, not yet installed.)
 
 ## Ingested 2026-11-23
