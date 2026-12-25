@@ -222,4 +222,5 @@ Skipped on purpose: quizzes and word games, paywalled extra dictionaries, AI cha
 ## Ingested 2026-12-14
 - [ ] (Note "Eponym") Better UI and UX
   - 2026-12-23: on the web, the listen and save buttons on today's word now work. On iPhone, an empty Saved tab says how to save a word. Still needs a look on a real iPhone and Mac.
+  - 2026-12-24: on the web, pressing Enter keeps the word in Recent even before its result arrives, late suggestions no longer cover the result, and the phone keyboard goes away.
 - [ ] (Eponym) Needs better name

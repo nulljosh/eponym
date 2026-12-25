@@ -342,6 +342,20 @@ test('the save button on today\'s word saves it and lists it straight away', () 
   assert.ok(lists.innerHTML.includes('data-word="nice"'));
 });
 
+test('a word entered before its result arrives still joins the recent words, a miss does not', async () => {
+  const store = {};
+  const base = wiktionary('', { en: { en: NOUN('A gloss.') } });
+  const fetch = async url => (url.includes('zzzz') ? { ok: false, status: 404 } : base(url));
+  const ctx = runPage({ store, fetch });
+  const { q } = ctx.__elements;
+  for (const word of ['nice', 'zzzz']) {
+    q.value = word;
+    q.listeners.change({ target: q });
+    await ctx.eponymLookup(word);
+  }
+  same(JSON.parse(store['wordroot.recent']), [{ w: 'nice', l: 'en' }]);
+});
+
 test('the pronunciation is the first IPA transcription, skipping named params', () => {
   const ctx = runPage({});
   assert.equal(ctx.ipaFrom('* {{a|UK}} {{IPA|en|/wɜːd/|[wɜːd]|a=RP}}'), '/wɜːd/');
