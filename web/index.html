@@ -522,6 +522,8 @@ async function lookup(word, el) {
   const lang = wordLang;
   clearTimeout(debounce);           // a half-typed word still waiting must not replace this one
   const turn = el.turn = {};        // the newest lookup owns the element; slower, older ones step aside
+  const result = el === $('out');   // a search result, not today's word
+  if (result) shown = null;
   const defsP = definitions(word, lang);
   $('bg').style.setProperty('--hue', hueForWord(word));
   // The photo is picked to match the definition, so it waits for the definition; no definition means a title match.
@@ -537,6 +539,10 @@ async function lookup(word, el) {
       return;
     }
     render(el, word, defs, chain, ipa, photo);
+    if (result) {
+      shown = word;
+      if (committed === word) remember(RECENT_KEY, word, RECENT_MAX);
+    }
     // Relatives come from a second search, so the entry paints first and they join when they land,
     // on this very card: a later lookup may have replaced it by then.
     const card = el.querySelector && el.querySelector('.card');
@@ -701,14 +707,17 @@ function showSuggest(list) {
 }
 
 let debounce = null, suggestTimer = null;
+let committed = null, shown = null;   // the word the reader settled on, and the one whose result is on screen
 $('q').addEventListener('input', e => {
   const word = e.target.value.trim().toLowerCase();
+  committed = null;
   clearTimeout(debounce);
   clearTimeout(suggestTimer);
   if (word.length < 2) showSuggest([]);
   else suggestTimer = setTimeout(async () => {
     const list = await suggestions(word);
-    if ($('q').value.trim().toLowerCase() === word) showSuggest(list);   // the reader may have typed on
+    // The reader may have typed on, or pressed Enter: a late list must not cover the result.
+    if ($('q').value.trim().toLowerCase() === word && committed !== word) showSuggest(list);
   }, 150);
   if (!word) { goHome(); return; }
   $('wotd').style.display = 'none';
@@ -729,10 +738,15 @@ if ($('suggest')) $('suggest').addEventListener('pointerdown', e => {
 });
 
 // A search counts as recent once the reader commits to it (Enter or leaving the field) and it found something.
+// Enter usually comes before the result does; lookup() then remembers the word when it lands.
 $('q').addEventListener('change', e => {
   showSuggest([]);
-  const word = e.target.value.trim().toLowerCase();
-  if (word && $('out').querySelector('.card')) remember(RECENT_KEY, word, RECENT_MAX);
+  committed = e.target.value.trim().toLowerCase();
+  if (committed && committed === shown) remember(RECENT_KEY, committed, RECENT_MAX);
+});
+// On a touch screen Enter also puts the keyboard away, which otherwise covers the result.
+$('q').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.isComposing && matchMedia('(pointer: coarse)').matches) e.target.blur();
 });
 $('out').addEventListener('click', e => {
   const k = e.target.closest('.kin');
