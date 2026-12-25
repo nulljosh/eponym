@@ -133,7 +133,6 @@ lands on "mother", just compute the index and shoot on a day that does not.
 - Landing page fully verified at wordroot.heyitsmejosh.com
 
 ## Backlog
-- [ ] Full Wiktionary dump parse still pending (v1 uses the live REST API instead), large scoped feature, needs its own session
 
 > Resume note (2026-08-11, triaged 2026-08-17): the `wip: partial work from /work notes ingest` commit
 > (`765356f`) is **landing-page only**, `landing/index.html`, `landing/icon.svg`, `scripts/build-site.sh`,
