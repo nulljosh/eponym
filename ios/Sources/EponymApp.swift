@@ -1147,6 +1147,7 @@ struct ContentView: View {
         // A cancelled lookup never clears its own spinner, so an empty search clears it here.
         guard !word.isEmpty else { entry = nil; failed = false; loading = false; return }
         let language = settings.word
+        if entry == nil { loading = true }   // or "nothing found" shows before the lookup has even started
         searchTask = Task {
             try? await Task.sleep(for: .milliseconds(350))
             guard !Task.isCancelled else { return }
