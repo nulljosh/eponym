@@ -773,12 +773,15 @@ function cardButton(e) {
 }
 // The bottom bar: Search goes to the field, Saved goes home to the saved words.
 const setTab = id => {
+  const leftSaved = onSaved && id !== 'tabSaved';
   onSaved = id === 'tabSaved';
   ['tabSearch', 'tabSaved'].forEach(x => {
     if (!$(x)) return;
     $(x).classList.toggle('on', x === id);
     if (x === id) $(x).setAttribute('aria-current', 'true'); else $(x).removeAttribute('aria-current');
   });
+  // Back from Saved, today's word leads again. An open result stays where it is.
+  if (leftSaved && $('wotd').style.display !== 'none') renderWordOfTheDay();
 };
 if ($('tabSearch')) $('tabSearch').addEventListener('click', () => {
   setTab('tabSearch'); scrollTo({ top: 0, behavior: 'smooth' }); $('q').focus();
