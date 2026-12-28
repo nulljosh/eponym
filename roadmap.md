@@ -216,6 +216,7 @@ Skipped on purpose: quizzes and word games, paywalled extra dictionaries, AI cha
   - 2026-12-24: a word opened from the widget, Shortcuts or the Mac Services menu no longer stays hidden behind Settings, and changing the interface language no longer loses a word typed with a capital.
   - 2026-12-25: after "Couldn't reach Wiktionary", iPhone and Mac now try again on Search or on coming back to the app. Still needs a look on a real iPhone and Mac.
   - 2026-12-27: with no result on screen, a new search on iPhone and Mac now shows the spinner right away instead of "nothing found" first. Still needs a look on a real iPhone and Mac.
+  - 2026-12-28: left open overnight, iPhone and Mac now show the new word of the day on coming back to the app, not yesterday's without its label. Still needs a look on a real iPhone and Mac.
   - Screenshots (not yet read): `notes/attachments/2026-11-23/22700-1.png`
 - [ ] **Eponym**: Copy this ui more. iPhone and Mac show the word on its photo as a picture card (2026-12-22); the web still has the photo as a backdrop.
   - https://apps.apple.com/ca/app/lookup-english-dictionary-app/id872564448

@@ -838,7 +838,10 @@ struct ContentView: View {
             }
             // Back from turning the connection on: try again. Today's word has nothing to submit.
             .onChange(of: scenePhase) { _, phase in
-                if phase == .active && failed { reload() }
+                guard phase == .active else { return }
+                if failed { reload() }
+                // Left open overnight: the home screen still shows yesterday's word.
+                else if query.isEmpty, let shown = entry?.word, shown != wordOfTheDay { showToday() }
             }
 #if os(macOS)
             .sheet(isPresented: $showingSettings) { settingsPage }
