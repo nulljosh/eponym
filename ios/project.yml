@@ -15,6 +15,21 @@ settings:
   CURRENT_PROJECT_VERSION: 202612181600
   SWIFT_VERSION: "5.9"
 targets:
+  WatchTour:
+    type: bundle.ui-testing
+    platform: watchOS
+    deploymentTarget: "10.0"
+    sources: [../watch-tour]
+    dependencies:
+      - target: EponymWatch
+    settings:
+      base:
+        SWIFT_VERSION: "5.9"
+        PRODUCT_BUNDLE_IDENTIFIER: com.jaybulb.watchtour.eponym
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: EponymWatch
+    scheme:
+      testTargets: [WatchTour]
   Eponym:
     type: application
     supportedDestinations: [iOS, macOS]
